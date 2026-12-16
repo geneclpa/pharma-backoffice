@@ -1,0 +1,30 @@
+.shell {
+  flex: 1;
+  display: flex;
+  min-height: 100vh;
+  background: var(--surface-muted);
+}
+
+.main {
+  flex: 1;
+  min-width: 0; /* permite que las tablas anchas hagan scroll en vez de desbordar */
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  padding: 32px;
+}
+
+@media (max-width: 800px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .content {
+    padding: 20px 16px;
+  }
+}

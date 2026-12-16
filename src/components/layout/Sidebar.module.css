@@ -1,0 +1,64 @@
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  padding: 20px 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.brand {
+  padding: 0 12px 20px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.link {
+  display: block;
+  padding: 9px 12px;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  border-radius: var(--radius);
+}
+
+.link:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.active,
+.active:hover {
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Pantallas estrechas: el menú pasa a ser una barra horizontal. */
+@media (max-width: 800px) {
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    padding: 0 4px 10px;
+  }
+
+  .list {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .link {
+    white-space: nowrap;
+  }
+}

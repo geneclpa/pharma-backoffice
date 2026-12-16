@@ -1,0 +1,15 @@
+.alert {
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  border-radius: var(--radius);
+}
+
+.error {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.success {
+  color: var(--success);
+  background: var(--success-bg);
+}

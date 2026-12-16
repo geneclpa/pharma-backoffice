@@ -1,34 +1,42 @@
+/* Colores y estilos comunes a todo el panel. */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1a1d21;
+  --surface: #ffffff;
+  --surface-muted: #f4f6f8;
+  --border: #d9dee4;
+  --text-muted: #5f6b77;
+  --primary: #0f7a5c;
+  --primary-hover: #0b6249;
+  --primary-soft: #e6f4ef;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --success: #067647;
+  --success-bg: #e7f6ee;
+  --radius: 8px;
+  --sidebar-width: 240px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #121417;
+    --foreground: #e8eaed;
+    --surface: #1b1e22;
+    --surface-muted: #121417;
+    --border: #343a41;
+    --text-muted: #9aa4ae;
+    --primary: #1e9c77;
+    --primary-hover: #23b48a;
+    --primary-soft: #16352b;
+    --danger: #f97066;
+    --danger-bg: #3a1a17;
+    --success: #47cd89;
+    --success-bg: #103322;
   }
-}
 
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  html {
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -37,13 +45,21 @@ body {
   margin: 0;
 }
 
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
 a {
   color: inherit;
   text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
 }
