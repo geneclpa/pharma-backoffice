@@ -9,7 +9,9 @@
   font-weight: 500;
 }
 
-.input {
+/* Estilo común de input, select y textarea. */
+.control {
+  width: 100%;
   padding: 10px 12px;
   font: inherit;
   font-size: 0.9375rem;
@@ -19,14 +21,19 @@
   border-radius: var(--radius);
 }
 
-.input:focus {
+.control:focus {
   outline: 2px solid var(--primary);
   outline-offset: -1px;
   border-color: transparent;
 }
 
-.input[aria-invalid="true"] {
+.control[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
 }
 
 .error {

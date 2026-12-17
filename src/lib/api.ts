@@ -8,11 +8,16 @@
  */
 
 import "server-only"; // falla al compilar si se importa desde el navegador
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getToken } from "./session";
 
 /** Datos de paginación que acompañan a los listados. */
-export type ApiMeta = Record<string, unknown>;
+export type ApiMeta = {
+  page: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
+};
 
 export type ApiResult<T> = {
   data: T;
@@ -97,6 +102,46 @@ export async function apiRequest<T>(
   }
 
   return { data: json.data as T, meta: json.meta };
+}
+
+/** Una página de un listado. */
+export type Page<T> = {
+  items: T[];
+  meta: ApiMeta;
+};
+
+/** Máximo de elementos por página que acepta la API. */
+const MAX_PER_PAGE = 100;
+
+/** Pide una página de un listado. */
+export async function getPage<T>(path: string, page: number, perPage = 20): Promise<Page<T>> {
+  const { data, meta } = await apiRequest<T[]>(path, {
+    query: { page, per_page: perPage },
+  });
+  return {
+    items: data,
+    meta: meta ?? { page, per_page: perPage, total: data.length, total_pages: 1 },
+  };
+}
+
+/** Pide TODOS los elementos de un listado (recorriendo las páginas). Para desplegables. */
+export async function getAll<T>(path: string): Promise<T[]> {
+  const first = await getPage<T>(path, 1, MAX_PER_PAGE);
+  const items = [...first.items];
+  for (let page = 2; page <= first.meta.total_pages; page++) {
+    items.push(...(await getPage<T>(path, page, MAX_PER_PAGE)).items);
+  }
+  return items;
+}
+
+/** Pide un elemento; si la API dice que no existe, muestra la página 404. */
+export async function getOne<T>(path: string): Promise<T> {
+  try {
+    return (await apiRequest<T>(path)).data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
+  }
 }
 
 /** Atajos para que el resto del código se lea mejor. */
