@@ -7,6 +7,7 @@ export const RESOURCES = {
   manufacturers: { api: "/api/v1/manufacturers", path: "/fabricantes" },
   brands: { api: "/api/v1/brands", path: "/marcas" },
   products: { api: "/api/v1/products", path: "/productos" },
+  users: { api: "/api/v1/users", path: "/usuarios" },
   skuControl: { api: "/api/v1/sku-control", path: "/control-sku" },
 } as const;
 

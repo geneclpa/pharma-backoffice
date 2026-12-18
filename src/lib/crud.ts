@@ -9,7 +9,7 @@ import { ApiError, api } from "./api";
 import type { FormState } from "./form-state";
 
 /** Código del mensaje de éxito que se muestra al volver al listado. */
-export type FlashCode = "creado" | "guardado" | "eliminado" | "descartado" | "recuperado";
+export type FlashCode = "creado" | "guardado" | "eliminado" | "descartado" | "recuperado" | "contrasena";
 
 /**
  * Lee campos de texto de un formulario.

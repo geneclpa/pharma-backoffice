@@ -1,8 +1,0 @@
-.box {
-  padding: 48px 24px;
-  text-align: center;
-  color: var(--text-muted);
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-}

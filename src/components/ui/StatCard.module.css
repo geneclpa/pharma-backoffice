@@ -12,6 +12,19 @@
   border-radius: 12px;
 }
 
+.link {
+  display: block;
+  transition: border-color 0.15s;
+}
+
+.link:hover {
+  border-color: var(--primary);
+}
+
+.link:hover .value {
+  color: var(--primary);
+}
+
 .label {
   font-size: 0.8125rem;
   font-weight: 500;

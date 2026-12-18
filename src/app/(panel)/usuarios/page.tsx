@@ -1,16 +1,60 @@
-import ComingSoon from "@/components/layout/ComingSoon";
+import Link from "next/link";
 import PageHeader from "@/components/layout/PageHeader";
-import { requirePageAccess } from "@/lib/auth";
+import Badge from "@/components/ui/Badge";
+import { LinkButton } from "@/components/ui/Button";
+import DataTable, { type Column } from "@/components/ui/DataTable";
+import FlashMessage from "@/components/ui/FlashMessage";
+import Pagination from "@/components/ui/Pagination";
+import RowActions from "@/components/ui/RowActions";
+import { getPage } from "@/lib/api";
+import { getCurrentUser, requirePageAccess } from "@/lib/auth";
+import { formatDateTime } from "@/lib/format";
+import { parsePage } from "@/lib/params";
+import { RESOURCES, editHref } from "@/lib/resources";
+import type { User } from "@/lib/types";
+import { ROLE_LABELS } from "@/lib/users";
+
+const { api, path } = RESOURCES.users;
 
 export const metadata = { title: "Usuarios" };
 
-export default async function Page() {
-  const section = await requirePageAccess("/usuarios");
+export default async function UsersPage({ searchParams }: PageProps<"/usuarios">) {
+  const section = await requirePageAccess(path);
+  const { page, ok } = await searchParams;
+  const [me, { items, meta }] = await Promise.all([getCurrentUser(), getPage<User>(api, parsePage(page))]);
+
+  const columns: Column<User>[] = [
+    {
+      header: "Nombre",
+      cell: (u) => (
+        <>
+          <Link href={editHref(path, u.id)}>{u.name}</Link>
+          {u.id === me.id && " (tú)"}
+        </>
+      ),
+    },
+    { header: "Email", cell: (u) => u.email },
+    { header: "Rol", cell: (u) => ROLE_LABELS[u.role] },
+    {
+      header: "Estado",
+      cell: (u) =>
+        Number(u.active) === 1 ? <Badge tone="success">Activo</Badge> : <Badge tone="muted">Desactivado</Badge>,
+    },
+    { header: "Último acceso", cell: (u) => (u.last_login ? formatDateTime(u.last_login) : "Nunca") },
+    // Los usuarios no se borran: se desactivan (así se conserva su historial).
+    { header: "Acciones", align: "right", cell: (u) => <RowActions editHref={editHref(path, u.id)} /> },
+  ];
 
   return (
     <>
-      <PageHeader title={section.label} />
-      <ComingSoon step={6} />
+      <PageHeader
+        title={section.label}
+        description="Los usuarios no se eliminan: desactívalos para que no puedan iniciar sesión."
+        actions={<LinkButton href={`${path}/nuevo`}>Nuevo usuario</LinkButton>}
+      />
+      <FlashMessage code={ok} />
+      <DataTable columns={columns} rows={items} rowKey={(u) => u.id} empty="Aún no hay usuarios." />
+      <Pagination meta={meta} basePath={path} />
     </>
   );
 }

@@ -1,3 +1,5 @@
+import type { Role } from "./session";
+
 /**
  * Forma de los datos que devuelve la API.
  */
@@ -75,4 +77,25 @@ export type SkuSummary = {
   discarded: number;
   /** Porcentaje subido (0-100). */
   progress: number;
+};
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  /** 1 = activo, 0 = desactivado (no puede iniciar sesión). */
+  active: number;
+  created_at: string;
+  /** Último inicio de sesión (solo en el listado). */
+  last_login?: string | null;
+};
+
+/** Totales del catálogo (GET /api/v1/stats). */
+export type CatalogStats = {
+  products: number;
+  brands: number;
+  manufacturers: number;
+  /** Solo llega para el rol admin. */
+  users?: { total: number; active: number };
 };
