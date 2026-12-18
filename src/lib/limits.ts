@@ -35,3 +35,5 @@ export const IMPORT_MAX_FILE_MB = 5;
 /** Tamaños de página que se pueden elegir en los listados (la API admite hasta 100). */
 export const PAGE_SIZES = [20, 50, 100] as const;
 export const DEFAULT_PAGE_SIZE = 20;
+/** Cookie donde se recuerda el tamaño de página elegido (común a todos los listados). */
+export const PAGE_SIZE_COOKIE = "page_size";

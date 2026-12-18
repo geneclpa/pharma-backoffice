@@ -4,13 +4,14 @@ import PageHeader from "@/components/layout/PageHeader";
 import { LinkButton } from "@/components/ui/Button";
 import DataTable, { type Column } from "@/components/ui/DataTable";
 import FlashMessage from "@/components/ui/FlashMessage";
-import Pagination from "@/components/ui/Pagination";
+import Paginated from "@/components/ui/Paginated";
 import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
 import { getSelectOptions } from "@/lib/options";
-import { listHref, parseId, parsePage, parsePerPage, parseSearch, perPageParam } from "@/lib/params";
+import { readPageSize } from "@/lib/page-size";
+import { listHref, parseId, parsePage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import { parseSort, sortParams, type Sort } from "@/lib/sorting";
 import type { Product } from "@/lib/types";
@@ -38,7 +39,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
   const q = parseSearch(qParam);
   const brandId = parseId(brandParam) ?? undefined;
-  const perPage = parsePerPage(per_page);
+  const { perPage, defaultSize } = await readPageSize(per_page);
   const sort = parseSort(sortParam, order, SORT_FIELDS, DEFAULT_SORT);
   const [user, brands, { items, meta }] = await Promise.all([
     getCurrentUser(),
@@ -54,7 +55,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const canDelete = user.role === "admin";
 
   // Parámetros que se conservan al ordenar y al cambiar de página.
-  const filters = { q: q || undefined, brand_id: brandId ? String(brandId) : undefined, per_page: perPageParam(perPage) };
+  const filters = { q: q || undefined, brand_id: brandId ? String(brandId) : undefined, per_page: perPageParam(perPage, defaultSize) };
   const listQuery = (s: Sort) => ({ ...sortParams(s, DEFAULT_SORT), ...filters });
   const filtered = Boolean(q || brandId);
 
@@ -103,7 +104,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         placeholder="Nombre, SKU o slug, p. ej. klorane avena"
         defaultValue={q}
         // Al buscar se mantienen el orden y el tamaño de página.
-        hidden={{ ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage) }}
+        hidden={{ ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage, defaultSize) }}
         // Se puede filtrar solo por marca, sin escribir nada.
         required={false}
         filter={{
@@ -113,17 +114,18 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           allLabel: "Todas las marcas",
           defaultValue: brandId ? String(brandId) : "",
         }}
-        clearHref={filtered ? listHref(path, { ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage) }) : undefined}
+        clearHref={filtered ? listHref(path, { ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage, defaultSize) }) : undefined}
       />
-      <DataTable
-        columns={columns}
-        rows={items}
-        rowKey={(p) => p.id}
-        empty={emptyText}
-        // Al cambiar el orden se vuelve a la página 1.
-        sort={{ current: sort, href: (next) => listHref(path, listQuery(next)) }}
-      />
-      <Pagination meta={meta} basePath={path} query={listQuery(sort)} />
+      <Paginated meta={meta} basePath={path} query={listQuery(sort)} defaultSize={defaultSize}>
+        <DataTable
+          columns={columns}
+          rows={items}
+          rowKey={(p) => p.id}
+          empty={emptyText}
+          // Al cambiar el orden se vuelve a la página 1.
+          sort={{ current: sort, href: (next) => listHref(path, listQuery(next)) }}
+        />
+      </Paginated>
     </>
   );
 }

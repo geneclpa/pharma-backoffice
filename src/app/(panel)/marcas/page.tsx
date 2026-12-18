@@ -3,12 +3,13 @@ import PageHeader from "@/components/layout/PageHeader";
 import { LinkButton } from "@/components/ui/Button";
 import DataTable, { type Column } from "@/components/ui/DataTable";
 import FlashMessage from "@/components/ui/FlashMessage";
-import Pagination from "@/components/ui/Pagination";
+import Paginated from "@/components/ui/Paginated";
 import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
-import { listHref, parsePage, parsePerPage, parseSearch, perPageParam } from "@/lib/params";
+import { readPageSize } from "@/lib/page-size";
+import { listHref, parsePage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Brand } from "@/lib/types";
 import { deleteBrand } from "./actions";
@@ -21,7 +22,7 @@ export default async function BrandsPage({ searchParams }: PageProps<"/marcas">)
   const section = await requirePageAccess(path);
   const { page, ok, q: qParam, per_page } = await searchParams;
   const q = parseSearch(qParam);
-  const perPage = parsePerPage(per_page);
+  const { perPage, defaultSize } = await readPageSize(per_page);
   const { items, meta } = await getPage<Brand>(api, parsePage(page), perPage, { q });
 
   const columns: Column<Brand>[] = [
@@ -59,16 +60,17 @@ export default async function BrandsPage({ searchParams }: PageProps<"/marcas">)
         label="Buscar"
         placeholder="p. ej. avene"
         defaultValue={q}
-        hidden={{ per_page: perPageParam(perPage) }}
-        clearHref={q ? listHref(path, { per_page: perPageParam(perPage) }) : undefined}
+        hidden={{ per_page: perPageParam(perPage, defaultSize) }}
+        clearHref={q ? listHref(path, { per_page: perPageParam(perPage, defaultSize) }) : undefined}
       />
-      <DataTable
-        columns={columns}
-        rows={items}
-        rowKey={(b) => b.id}
-        empty={q ? `No hay marcas que coincidan con «${q}».` : "Aún no hay marcas."}
-      />
-      <Pagination meta={meta} basePath={path} query={{ q: q || undefined }} />
+      <Paginated meta={meta} basePath={path} query={{ q: q || undefined }} defaultSize={defaultSize}>
+        <DataTable
+          columns={columns}
+          rows={items}
+          rowKey={(b) => b.id}
+          empty={q ? `No hay marcas que coincidan con «${q}».` : "Aún no hay marcas."}
+        />
+      </Paginated>
     </>
   );
 }

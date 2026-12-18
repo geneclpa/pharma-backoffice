@@ -69,3 +69,14 @@ a.link:hover {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+
+/* Contador encima de la tabla */
+.top {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.total {
+  color: var(--foreground);
+  font-weight: 600;
+}

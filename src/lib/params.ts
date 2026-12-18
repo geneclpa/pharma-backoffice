@@ -4,7 +4,7 @@
 
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, SEARCH_MAX } from "./limits";
 
-type ParamValue = string | string[] | undefined;
+export type ParamValue = string | string[] | undefined;
 
 function toPositiveInt(value: ParamValue): number | null {
   const n = Number(Array.isArray(value) ? value[0] : value);

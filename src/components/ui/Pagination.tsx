@@ -11,15 +11,21 @@ type Props = {
   basePath: string;
   /** Otros parámetros que deben mantenerse al cambiar de página (p. ej. el orden). */
   query?: Record<string, string | undefined>;
-  /** Tamaño de página por defecto de este listado. */
+  /** Tamaño de página que no hace falta escribir en los enlaces (ver readPageSize). */
   defaultSize?: number;
+  /** "top": solo el contador y el tamaño (encima de la tabla). */
+  position?: "top" | "bottom";
 };
 
 /** Cuántas páginas se muestran a cada lado de la actual. */
 const WINDOW = 2;
 
-/** Paginación común: "Anterior 1 2 [3] 4 5 Siguiente". */
-export default function Pagination({ meta, basePath, query = {}, defaultSize = DEFAULT_PAGE_SIZE }: Props) {
+/**
+ * Paginación común: "Anterior 1 2 [3] 4 5 Siguiente", con el número de
+ * resultados y el tamaño de página. Arriba de la tabla (position="top")
+ * solo muestra el número de resultados y el tamaño.
+ */
+export default function Pagination({ meta, basePath, query = {}, defaultSize = DEFAULT_PAGE_SIZE, position = "bottom" }: Props) {
   const { page, total_pages: totalPages, total, per_page: perPage } = meta;
   // El tamaño elegido se mantiene al cambiar de página.
   const pageQuery = { ...query, per_page: perPageParam(perPage, defaultSize) };
@@ -29,17 +35,31 @@ export default function Pagination({ meta, basePath, query = {}, defaultSize = D
   const last = Math.min(totalPages, page + WINDOW);
   const pages = Array.from({ length: last - first + 1 }, (_, i) => first + i);
 
+  // Primer y último elemento de la página: "1–20 de 603".
+  const from = (page - 1) * perPage + 1;
+  const to = Math.min(page * perPage, total);
+
+  // Arriba no se muestra nada si no hay resultados (la tabla ya lo dice).
+  if (position === "top" && total === 0) return null;
+
+  const info = (
+    <div className={styles.info}>
+      <span className={styles.summary}>
+        <strong className={styles.total}>{total}</strong> {total === 1 ? "resultado" : "resultados"}
+        {totalPages > 1 && ` · mostrando ${from}–${to}`}
+      </span>
+      {/* Solo tiene sentido si hay más resultados que el tamaño más pequeño. */}
+      {total > PAGE_SIZES[0] && <PageSizeSelect value={perPage} basePath={basePath} query={query} />}
+    </div>
+  );
+
+  if (position === "top") {
+    return <div className={`${styles.pagination} ${styles.top}`}>{info}</div>;
+  }
+
   return (
     <nav className={styles.pagination} aria-label="Paginación">
-      <div className={styles.info}>
-        <span className={styles.summary}>
-          {total} {total === 1 ? "resultado" : "resultados"}
-        </span>
-        {/* Solo tiene sentido si hay más resultados que el tamaño más pequeño. */}
-        {total > PAGE_SIZES[0] && (
-          <PageSizeSelect value={perPage} basePath={basePath} query={query} defaultSize={defaultSize} />
-        )}
-      </div>
+      {info}
 
       {totalPages > 1 && (
         <ul className={styles.pages}>

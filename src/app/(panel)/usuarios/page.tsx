@@ -4,12 +4,13 @@ import Badge from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import DataTable, { type Column } from "@/components/ui/DataTable";
 import FlashMessage from "@/components/ui/FlashMessage";
-import Pagination from "@/components/ui/Pagination";
+import Paginated from "@/components/ui/Paginated";
 import RowActions from "@/components/ui/RowActions";
 import { getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { parsePage, parsePerPage } from "@/lib/params";
+import { readPageSize } from "@/lib/page-size";
+import { parsePage } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import type { User } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/users";
@@ -21,7 +22,8 @@ export const metadata = { title: "Usuarios" };
 export default async function UsersPage({ searchParams }: PageProps<"/usuarios">) {
   const section = await requirePageAccess(path);
   const { page, ok, per_page } = await searchParams;
-  const [me, { items, meta }] = await Promise.all([getCurrentUser(), getPage<User>(api, parsePage(page), parsePerPage(per_page))]);
+  const { perPage, defaultSize } = await readPageSize(per_page);
+  const [me, { items, meta }] = await Promise.all([getCurrentUser(), getPage<User>(api, parsePage(page), perPage)]);
 
   const columns: Column<User>[] = [
     {
@@ -53,8 +55,9 @@ export default async function UsersPage({ searchParams }: PageProps<"/usuarios">
         actions={<LinkButton href={`${path}/nuevo`}>Nuevo usuario</LinkButton>}
       />
       <FlashMessage code={ok} />
-      <DataTable columns={columns} rows={items} rowKey={(u) => u.id} empty="Aún no hay usuarios." />
-      <Pagination meta={meta} basePath={path} />
+      <Paginated meta={meta} basePath={path} defaultSize={defaultSize}>
+        <DataTable columns={columns} rows={items} rowKey={(u) => u.id} empty="Aún no hay usuarios." />
+      </Paginated>
     </>
   );
 }

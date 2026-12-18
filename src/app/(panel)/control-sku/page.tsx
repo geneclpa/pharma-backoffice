@@ -4,7 +4,7 @@ import Alert from "@/components/ui/Alert";
 import { LinkButton } from "@/components/ui/Button";
 import DataTable, { type Column } from "@/components/ui/DataTable";
 import FlashMessage from "@/components/ui/FlashMessage";
-import Pagination from "@/components/ui/Pagination";
+import Paginated from "@/components/ui/Paginated";
 import ProgressBar from "@/components/ui/ProgressBar";
 import SearchForm from "@/components/ui/SearchForm";
 import StatCard, { StatGrid } from "@/components/ui/StatCard";
@@ -13,7 +13,8 @@ import { ApiError, api, getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
 import { resourceUrl } from "@/lib/crud";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { listHref, parseId, parsePage, parsePerPage, perPageParam } from "@/lib/params";
+import { readPageSize } from "@/lib/page-size";
+import { listHref, parseId, parsePage, perPageParam } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import { SKU_RANGE, SKU_STATUSES, SKU_STATUS_INFO, parseSkuStatus } from "@/lib/sku";
 import type { SkuRecord, SkuStatus, SkuSummary } from "@/lib/types";
@@ -84,7 +85,7 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
   const status = parseSkuStatus(params.status);
   const from = parseId(params.from) ?? undefined;
   const page = parsePage(params.page);
-  const perPage = parsePerPage(params.per_page, PER_PAGE);
+  const { perPage, defaultSize } = await readPageSize(params.per_page, PER_PAGE);
   const sku = typeof params.sku === "string" ? params.sku.trim() : "";
 
   const [user, summary, { items, meta }, lookup] = await Promise.all([
@@ -98,7 +99,7 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
   const listParams = {
     status: status === "pending" ? undefined : status,
     from: from ? String(from) : undefined,
-    per_page: perPageParam(perPage, PER_PAGE),
+    per_page: perPageParam(perPage, defaultSize),
   };
   const skuHref = (value: number) => listHref(path, { ...listParams, page, sku: value });
 
@@ -166,13 +167,14 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
         buttonLabel="Filtrar"
         clearHref={from ? listHref(path, { status: listParams.status, per_page: listParams.per_page }) : undefined}
       />
-      <DataTable
-        columns={columnsFor(status, skuHref)}
-        rows={items}
-        rowKey={(r) => r.sku}
-        empty={`No hay SKU ${SKU_STATUS_INFO[status].plural.toLowerCase()}${from ? ` desde el ${from}` : ""}.`}
-      />
-      <Pagination meta={meta} basePath={path} query={listParams} defaultSize={PER_PAGE} />
+      <Paginated meta={meta} basePath={path} query={listParams} defaultSize={defaultSize}>
+        <DataTable
+          columns={columnsFor(status, skuHref)}
+          rows={items}
+          rowKey={(r) => r.sku}
+          empty={`No hay SKU ${SKU_STATUS_INFO[status].plural.toLowerCase()}${from ? ` desde el ${from}` : ""}.`}
+        />
+      </Paginated>
     </>
   );
 }
