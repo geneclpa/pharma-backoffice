@@ -8,3 +8,8 @@ export const RESOURCES = {
   brands: { api: "/api/v1/brands", path: "/marcas" },
   products: { api: "/api/v1/products", path: "/productos" },
 } as const;
+
+/** Dirección de la ficha de un elemento, p. ej. editHref("/productos", "ABC 1"). */
+export function editHref(listPath: string, key: string | number): string {
+  return `${listPath}/${encodeURIComponent(String(key))}`;
+}

@@ -31,6 +31,10 @@ export type ProductImage = {
   url_webp: string | null;
   url_jpg: string | null;
   alt_text: string | null;
+  original_url?: string | null;
+  /** "error" si la API no pudo descargarla. */
+  status?: "pending" | "processed" | "error";
+  error_message?: string | null;
 };
 
 export type Product = {
@@ -42,6 +46,7 @@ export type Product = {
   meta_title: string | null;
   meta_description: string | null;
   active: number;
+  updated_at: string;
   brand_id: number;
   brand_name: string;
   manufacturer_id: number;

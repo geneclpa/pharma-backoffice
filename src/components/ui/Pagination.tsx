@@ -1,20 +1,23 @@
 import Link from "next/link";
 import type { ApiMeta } from "@/lib/api";
+import { listHref } from "@/lib/sorting";
 import styles from "./Pagination.module.css";
 
 type Props = {
   meta: ApiMeta;
   /** Página del panel, p. ej. "/marcas". */
   basePath: string;
+  /** Otros parámetros que deben mantenerse al cambiar de página (p. ej. el orden). */
+  query?: Record<string, string | undefined>;
 };
 
 /** Cuántas páginas se muestran a cada lado de la actual. */
 const WINDOW = 2;
 
 /** Paginación común: "Anterior 1 2 [3] 4 5 Siguiente". */
-export default function Pagination({ meta, basePath }: Props) {
+export default function Pagination({ meta, basePath, query = {} }: Props) {
   const { page, total_pages: totalPages, total } = meta;
-  const href = (n: number) => (n === 1 ? basePath : `${basePath}?page=${n}`);
+  const href = (n: number) => listHref(basePath, { ...query, page: n });
 
   const first = Math.max(1, page - WINDOW);
   const last = Math.min(totalPages, page + WINDOW);

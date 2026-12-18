@@ -114,9 +114,15 @@ export type Page<T> = {
 const MAX_PER_PAGE = 100;
 
 /** Pide una página de un listado. */
-export async function getPage<T>(path: string, page: number, perPage = 20): Promise<Page<T>> {
+export async function getPage<T>(
+  path: string,
+  page: number,
+  perPage = 20,
+  /** Parámetros extra para la API, p. ej. { sort: "sku", order: "desc" }. */
+  query: Record<string, QueryValue> = {},
+): Promise<Page<T>> {
   const { data, meta } = await apiRequest<T[]>(path, {
-    query: { page, per_page: perPage },
+    query: { ...query, page, per_page: perPage },
   });
   return {
     items: data,

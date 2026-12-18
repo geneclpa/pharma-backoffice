@@ -49,27 +49,35 @@ function toFormState(error: unknown): FormState {
 }
 
 /**
- * Crea (sin id) o actualiza (con id) un recurso y vuelve al listado.
+ * Crea (sin clave) o actualiza (con clave) un recurso y redirige.
  *
  * @param apiPath   Ruta del recurso en la API, p. ej. "/api/v1/brands"
  * @param key       null para crear; el id o SKU para editar
  * @param body      Datos a enviar
  * @param listPath  Página del panel a la que volver, p. ej. "/marcas"
+ * @param stayHref  Si se indica, en vez de volver al listado se va a la
+ *                  ficha que devuelve (recibe lo que guardó la API).
  */
-export async function saveResource(
+export async function saveResource<T = unknown>(
   apiPath: string,
   key: ResourceKey | null,
   body: unknown,
   listPath: string,
+  stayHref?: (saved: T) => string,
 ): Promise<FormState> {
+  let saved: T;
   try {
-    if (key === null) await api.post(apiPath, body);
-    else await api.put(resourceUrl(apiPath, key), body);
+    const result =
+      key === null
+        ? await api.post<T>(apiPath, body)
+        : await api.put<T>(resourceUrl(apiPath, key), body);
+    saved = result.data;
   } catch (error) {
     return toFormState(error);
   }
   // redirect() funciona lanzando un aviso interno: debe ir fuera del try.
-  redirect(`${listPath}?ok=${key === null ? "creado" : "guardado"}`);
+  const ok = key === null ? "creado" : "guardado";
+  redirect(`${stayHref ? stayHref(saved) : listPath}?ok=${ok}`);
 }
 
 /** Borra un recurso y vuelve al listado. */

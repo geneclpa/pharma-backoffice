@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import ApiForm from "@/components/ui/ApiForm";
 import Field from "@/components/ui/Field";
 import FormSection from "@/components/ui/FormSection";
@@ -11,6 +10,7 @@ import type { FormAction } from "@/lib/form-state";
 import { MAX_LENGTHS } from "@/lib/limits";
 import { RESOURCES } from "@/lib/resources";
 import type { Product } from "@/lib/types";
+import ImagesEditor from "./ImagesEditor";
 
 type Props = {
   action: FormAction;
@@ -18,15 +18,13 @@ type Props = {
   brands: SelectOption[];
   /** Sin producto = alta; con producto = edición. */
   product?: Product;
-  /** Contenido extra al final (p. ej. las imágenes actuales). */
-  children?: ReactNode;
 };
 
-export default function ProductForm({ action, brands, product, children }: Props) {
+export default function ProductForm({ action, brands, product }: Props) {
   const isEdit = product !== undefined;
 
   return (
-    <ApiForm action={action} cancelHref={RESOURCES.products.path}>
+    <ApiForm action={action} cancelHref={RESOURCES.products.path} allowStay>
       {(errors) => (
         <>
           <FormSection title="Datos básicos">
@@ -102,7 +100,9 @@ export default function ProductForm({ action, brands, product, children }: Props
             />
           </FormSection>
 
-          {children}
+          <FormSection title="Imágenes">
+            <ImagesEditor images={product?.images ?? []} errors={errors} />
+          </FormSection>
         </>
       )}
     </ApiForm>

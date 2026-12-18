@@ -26,6 +26,29 @@
   background: var(--surface-muted);
 }
 
+/* Títulos que ordenan la tabla */
+.sortLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+}
+
+.sortLink:hover,
+.sortActive {
+  color: var(--foreground);
+}
+
+.arrow {
+  font-size: 0.6875rem;
+  opacity: 0.5;
+}
+
+.sortActive .arrow {
+  color: var(--primary);
+  opacity: 1;
+}
+
 .table tbody tr:last-child td {
   border-bottom: none;
 }

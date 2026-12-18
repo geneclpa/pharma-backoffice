@@ -1,0 +1,71 @@
+/* La miniatura es un botón sin aspecto de botón. */
+.trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: zoom-in;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dialog {
+  /* globals.css quita todos los márgenes; "auto" es lo que centra el <dialog>. */
+  margin: auto;
+  max-width: min(92vw, 1100px);
+  max-height: 92vh;
+  padding: 16px;
+  overflow: visible;
+  background: #fff;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.full {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 80px);
+  object-fit: contain;
+}
+
+.caption {
+  font-size: 0.875rem;
+  color: #444;
+  text-align: center;
+}
+
+.close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 32px;
+  height: 32px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: #fff;
+  background: #1a1d21;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--primary);
+}

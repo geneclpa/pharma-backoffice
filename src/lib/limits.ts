@@ -13,3 +13,13 @@ export const MAX_LENGTHS = {
   meta_title: 70,
   meta_description: 160,
 } as const;
+
+/**
+ * Imágenes de producto.
+ * Deben coincidir con ImageService de la API (MAX_WIDTH/MAX_HEIGHT y
+ * ALLOWED_MIME_TYPES).
+ */
+export const IMAGE_MAX_SIDE = 1200;
+export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
+/** Máximo del archivo original elegido en el ordenador (antes de reducirlo). */
+export const IMAGE_MAX_FILE_MB = 25;
