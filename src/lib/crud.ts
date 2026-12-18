@@ -27,6 +27,19 @@ export function readFields<K extends string>(
   return values;
 }
 
+/** Convierte un valor de formulario en número (p. ej. el id de un desplegable). */
+export function toNumberOrNull(value: string | null): number | null {
+  return value === null ? null : Number(value);
+}
+
+/** Identificador de un recurso: un número (id) o un texto (SKU). */
+export type ResourceKey = number | string;
+
+/** Ruta de un recurso concreto, p. ej. "/api/v1/products/ABC%2F1". */
+export function resourceUrl(basePath: string, key: ResourceKey): string {
+  return `${basePath}/${encodeURIComponent(String(key))}`;
+}
+
 /** Convierte un error de la API en estado de formulario. */
 function toFormState(error: unknown): FormState {
   if (error instanceof ApiError) {
@@ -39,34 +52,34 @@ function toFormState(error: unknown): FormState {
  * Crea (sin id) o actualiza (con id) un recurso y vuelve al listado.
  *
  * @param apiPath   Ruta del recurso en la API, p. ej. "/api/v1/brands"
- * @param id        null para crear; el id para editar
+ * @param key       null para crear; el id o SKU para editar
  * @param body      Datos a enviar
  * @param listPath  Página del panel a la que volver, p. ej. "/marcas"
  */
 export async function saveResource(
   apiPath: string,
-  id: number | null,
+  key: ResourceKey | null,
   body: unknown,
   listPath: string,
 ): Promise<FormState> {
   try {
-    if (id === null) await api.post(apiPath, body);
-    else await api.put(`${apiPath}/${id}`, body);
+    if (key === null) await api.post(apiPath, body);
+    else await api.put(resourceUrl(apiPath, key), body);
   } catch (error) {
     return toFormState(error);
   }
   // redirect() funciona lanzando un aviso interno: debe ir fuera del try.
-  redirect(`${listPath}?ok=${id === null ? "creado" : "guardado"}`);
+  redirect(`${listPath}?ok=${key === null ? "creado" : "guardado"}`);
 }
 
 /** Borra un recurso y vuelve al listado. */
 export async function deleteResource(
   apiPath: string,
-  id: number,
+  key: ResourceKey,
   listPath: string,
 ): Promise<FormState> {
   try {
-    await api.delete(`${apiPath}/${id}`);
+    await api.delete(resourceUrl(apiPath, key));
   } catch (error) {
     return toFormState(error);
   }

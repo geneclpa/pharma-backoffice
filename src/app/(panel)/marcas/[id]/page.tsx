@@ -3,11 +3,11 @@ import PageHeader from "@/components/layout/PageHeader";
 import { getOne } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
 import { parseId } from "@/lib/params";
+import { getSelectOptions } from "@/lib/options";
 import { RESOURCES } from "@/lib/resources";
 import type { Brand } from "@/lib/types";
 import { saveBrand } from "../actions";
 import BrandForm from "../BrandForm";
-import { getManufacturerOptions } from "../options";
 
 const { api, path } = RESOURCES.brands;
 
@@ -21,7 +21,7 @@ export default async function EditBrandPage({ params }: PageProps<"/marcas/[id]"
   // Las dos peticiones a la vez, para que la página cargue antes.
   const [brand, manufacturers] = await Promise.all([
     getOne<Brand>(`${api}/${id}`),
-    getManufacturerOptions(),
+    getSelectOptions(RESOURCES.manufacturers.api),
   ]);
 
   return (

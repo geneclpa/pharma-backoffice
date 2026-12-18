@@ -18,3 +18,12 @@ export function parsePage(value: ParamValue): number {
 export function parseId(value: ParamValue): number | null {
   return toPositiveInt(value);
 }
+
+/** Texto de un segmento de la URL (p. ej. un SKU), decodificado si hace falta. */
+export function parseSegment(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value; // "%" suelto u otro valor que no se puede decodificar
+  }
+}

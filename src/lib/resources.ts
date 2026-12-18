@@ -6,4 +6,5 @@
 export const RESOURCES = {
   manufacturers: { api: "/api/v1/manufacturers", path: "/fabricantes" },
   brands: { api: "/api/v1/brands", path: "/marcas" },
+  products: { api: "/api/v1/products", path: "/productos" },
 } as const;

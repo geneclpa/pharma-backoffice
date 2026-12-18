@@ -25,3 +25,26 @@ export type Brand = {
   manufacturer_id: number;
   manufacturer_name: string;
 };
+
+export type ProductImage = {
+  id: number;
+  url_webp: string | null;
+  url_jpg: string | null;
+  alt_text: string | null;
+};
+
+export type Product = {
+  id: number;
+  sku: string;
+  name: string;
+  short_description: string | null;
+  long_description: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
+  active: number;
+  brand_id: number;
+  brand_name: string;
+  manufacturer_id: number;
+  manufacturer_name: string;
+  images: ProductImage[];
+};
