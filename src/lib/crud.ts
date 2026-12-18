@@ -5,8 +5,10 @@
 
 import "server-only";
 import { redirect } from "next/navigation";
+import { readAfterSave } from "./after-save";
 import { ApiError, api } from "./api";
 import type { FormState } from "./form-state";
+import { editHref } from "./resources";
 
 /** Código del mensaje de éxito que se muestra al volver al listado. */
 export type FlashCode = "creado" | "guardado" | "eliminado" | "descartado" | "recuperado" | "contrasena";
@@ -38,6 +40,22 @@ export type ResourceKey = number | string;
 /** Ruta de un recurso concreto, p. ej. "/api/v1/products/ABC%2F1". */
 export function resourceUrl(basePath: string, key: ResourceKey): string {
   return `${basePath}/${encodeURIComponent(String(key))}`;
+}
+
+/**
+ * Si se pulsó "Guardar y seguir editando", devuelve cómo construir la
+ * dirección de la ficha a partir de lo guardado; si no, undefined
+ * (y saveResource vuelve al listado).
+ *
+ * @param keyOf Qué identifica al elemento guardado (su id, su SKU…)
+ */
+export function stayOnEdit<T>(
+  formData: FormData,
+  listPath: string,
+  keyOf: (saved: T) => ResourceKey,
+): ((saved: T) => string) | undefined {
+  if (readAfterSave(formData) !== "stay") return undefined;
+  return (saved) => editHref(listPath, keyOf(saved));
 }
 
 /** Convierte un error de la API en estado de formulario. */

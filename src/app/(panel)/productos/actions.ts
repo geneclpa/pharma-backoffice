@@ -1,9 +1,8 @@
 "use server";
 
-import { readAfterSave } from "@/lib/after-save";
-import { deleteResource, readFields, saveResource, toNumberOrNull } from "@/lib/crud";
+import { deleteResource, readFields, saveResource, stayOnEdit, toNumberOrNull } from "@/lib/crud";
 import type { FormState } from "@/lib/form-state";
-import { RESOURCES, editHref } from "@/lib/resources";
+import { RESOURCES } from "@/lib/resources";
 import type { Product } from "@/lib/types";
 
 const { api, path } = RESOURCES.products;
@@ -49,8 +48,7 @@ export async function saveProduct(sku: string | null, _prev: FormState, formData
     ...(images !== undefined && { images }),
   };
   // "Guardar y seguir editando": volver a la ficha (la del nuevo, si era un alta).
-  const stayHref =
-    readAfterSave(formData) === "stay" ? (saved: Product) => editHref(path, saved.sku) : undefined;
+  const stayHref = stayOnEdit<Product>(formData, path, (saved) => saved.sku);
   return saveResource(api, sku, body, path, stayHref);
 }
 

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
+import FlashMessage from "@/components/ui/FlashMessage";
 import { getOne } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
 import { parseId } from "@/lib/params";
@@ -13,21 +14,29 @@ const { api, path } = RESOURCES.brands;
 
 export const metadata = { title: "Editar marca" };
 
-export default async function EditBrandPage({ params }: PageProps<"/marcas/[id]">) {
+export default async function EditBrandPage({ params, searchParams }: PageProps<"/marcas/[id]">) {
   await requirePageAccess(path);
   const id = parseId((await params).id);
   if (id === null) notFound();
 
   // Las dos peticiones a la vez, para que la página cargue antes.
-  const [brand, manufacturers] = await Promise.all([
+  const [brand, manufacturers, { ok }] = await Promise.all([
     getOne<Brand>(`${api}/${id}`),
     getSelectOptions(RESOURCES.manufacturers.api),
+    searchParams,
   ]);
 
   return (
     <>
       <PageHeader title={`Editar marca: ${brand.name}`} />
-      <BrandForm action={saveBrand.bind(null, id)} manufacturers={manufacturers} brand={brand} />
+      <FlashMessage code={ok} />
+      <BrandForm
+        // Tras "Guardar y seguir editando" el formulario se vuelve a crear con lo guardado.
+        key={brand.updated_at}
+        action={saveBrand.bind(null, id)}
+        manufacturers={manufacturers}
+        brand={brand}
+      />
     </>
   );
 }

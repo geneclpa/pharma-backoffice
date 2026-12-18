@@ -14,6 +14,7 @@ export type Manufacturer = {
   active: number;
   created_by_name: string | null;
   created_at: string;
+  updated_at: string;
 };
 
 export type Brand = {
@@ -26,6 +27,7 @@ export type Brand = {
   created_by_name: string | null;
   manufacturer_id: number;
   manufacturer_name: string;
+  updated_at: string;
 };
 
 export type ProductImage = {

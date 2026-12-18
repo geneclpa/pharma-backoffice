@@ -19,7 +19,7 @@ type Props = {
 
 export default function BrandForm({ action, manufacturers, brand }: Props) {
   return (
-    <ApiForm action={action} cancelHref={RESOURCES.brands.path}>
+    <ApiForm action={action} cancelHref={RESOURCES.brands.path} allowStay>
       {(errors) => (
         <>
           <Field

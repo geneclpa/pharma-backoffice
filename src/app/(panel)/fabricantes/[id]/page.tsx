@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
+import FlashMessage from "@/components/ui/FlashMessage";
 import { getOne } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
 import { parseId } from "@/lib/params";
@@ -12,17 +13,24 @@ const { api, path } = RESOURCES.manufacturers;
 
 export const metadata = { title: "Editar fabricante" };
 
-export default async function EditManufacturerPage({ params }: PageProps<"/fabricantes/[id]">) {
+export default async function EditManufacturerPage({ params, searchParams }: PageProps<"/fabricantes/[id]">) {
   await requirePageAccess(path);
   const id = parseId((await params).id);
   if (id === null) notFound();
 
-  const manufacturer = await getOne<Manufacturer>(`${api}/${id}`);
+  const [manufacturer, { ok }] = await Promise.all([getOne<Manufacturer>(`${api}/${id}`), searchParams]);
 
   return (
     <>
       <PageHeader title={`Editar fabricante: ${manufacturer.name}`} />
-      <ManufacturerForm action={saveManufacturer.bind(null, id)} manufacturer={manufacturer} />
+      <FlashMessage code={ok} />
+      <ManufacturerForm
+        // Tras "Guardar y seguir editando" el formulario se vuelve a crear con
+        // lo guardado (p. ej. las descripciones tal como las limpió la API).
+        key={manufacturer.updated_at}
+        action={saveManufacturer.bind(null, id)}
+        manufacturer={manufacturer}
+      />
     </>
   );
 }
