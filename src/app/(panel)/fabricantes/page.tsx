@@ -8,7 +8,7 @@ import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
-import { listHref, parsePage, parseSearch } from "@/lib/params";
+import { listHref, parsePage, parsePerPage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Manufacturer } from "@/lib/types";
 import { deleteManufacturer } from "./actions";
@@ -19,9 +19,10 @@ export const metadata = { title: "Fabricantes" };
 
 export default async function ManufacturersPage({ searchParams }: PageProps<"/fabricantes">) {
   const section = await requirePageAccess(path);
-  const { page, ok, q: qParam } = await searchParams;
+  const { page, ok, q: qParam, per_page } = await searchParams;
   const q = parseSearch(qParam);
-  const { items, meta } = await getPage<Manufacturer>(api, parsePage(page), undefined, { q });
+  const perPage = parsePerPage(per_page);
+  const { items, meta } = await getPage<Manufacturer>(api, parsePage(page), perPage, { q });
 
   const columns: Column<Manufacturer>[] = [
     {
@@ -65,7 +66,8 @@ export default async function ManufacturersPage({ searchParams }: PageProps<"/fa
         label="Buscar"
         placeholder="p. ej. pierre fabre"
         defaultValue={q}
-        clearHref={q ? listHref(path, {}) : undefined}
+        hidden={{ per_page: perPageParam(perPage) }}
+        clearHref={q ? listHref(path, { per_page: perPageParam(perPage) }) : undefined}
       />
       <DataTable
         columns={columns}

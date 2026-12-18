@@ -10,7 +10,7 @@ import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
 import { getSelectOptions } from "@/lib/options";
-import { listHref, parseId, parsePage, parseSearch } from "@/lib/params";
+import { listHref, parseId, parsePage, parsePerPage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import { parseSort, sortParams, type Sort } from "@/lib/sorting";
 import type { Product } from "@/lib/types";
@@ -22,14 +22,14 @@ export const metadata = { title: "Productos" };
 
 /** Campos por los que se puede ordenar (deben coincidir con la API). */
 const SORT_FIELDS = ["sku", "name", "brand", "manufacturer"] as const;
-const DEFAULT_SORT: Sort<(typeof SORT_FIELDS)[number]> = { field: "name", order: "asc" };
+const DEFAULT_SORT: Sort<(typeof SORT_FIELDS)[number]> = { field: "sku", order: "asc" };
 
 /** Enlace a la ficha de un producto (el SKU puede llevar caracteres especiales). */
 const productHref = (sku: string) => editHref(path, sku);
 
 export default async function ProductsPage({ searchParams }: PageProps<"/productos">) {
   const section = await requirePageAccess(path);
-  const { page, ok, sku, q: qParam, brand_id: brandParam, sort: sortParam, order } = await searchParams;
+  const { page, ok, sku, q: qParam, brand_id: brandParam, sort: sortParam, order, per_page } = await searchParams;
 
   // Enlaces antiguos "?sku=…": ir directamente a la ficha.
   if (typeof sku === "string" && sku.trim() !== "") {
@@ -38,11 +38,12 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
   const q = parseSearch(qParam);
   const brandId = parseId(brandParam) ?? undefined;
+  const perPage = parsePerPage(per_page);
   const sort = parseSort(sortParam, order, SORT_FIELDS, DEFAULT_SORT);
   const [user, brands, { items, meta }] = await Promise.all([
     getCurrentUser(),
     getSelectOptions(RESOURCES.brands.api),
-    getPage<Product>(api, parsePage(page), undefined, {
+    getPage<Product>(api, parsePage(page), perPage, {
       sort: sort.field,
       order: sort.order,
       q,
@@ -58,7 +59,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   }
 
   // Parámetros que se conservan al ordenar y al cambiar de página.
-  const filters = { q: q || undefined, brand_id: brandId ? String(brandId) : undefined };
+  const filters = { q: q || undefined, brand_id: brandId ? String(brandId) : undefined, per_page: perPageParam(perPage) };
   const listQuery = (s: Sort) => ({ ...sortParams(s, DEFAULT_SORT), ...filters });
   const filtered = Boolean(q || brandId);
 
@@ -90,7 +91,14 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     <>
       <PageHeader
         title={section.label}
-        actions={<LinkButton href={`${path}/nuevo`}>Nuevo producto</LinkButton>}
+        actions={
+          <>
+            <LinkButton href={`${path}/importar`} variant="secondary">
+              Importar ficheros
+            </LinkButton>
+            <LinkButton href={`${path}/nuevo`}>Nuevo producto</LinkButton>
+          </>
+        }
       />
       <FlashMessage code={ok} />
       <SearchForm
@@ -99,8 +107,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         label="Buscar"
         placeholder="Nombre o SKU, p. ej. klorane avena"
         defaultValue={q}
-        // Al buscar se mantiene el orden elegido.
-        hidden={sortParams(sort, DEFAULT_SORT)}
+        // Al buscar se mantienen el orden y el tamaño de página.
+        hidden={{ ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage) }}
         // Se puede filtrar solo por marca, sin escribir nada.
         required={false}
         filter={{
@@ -110,7 +118,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
           allLabel: "Todas las marcas",
           defaultValue: brandId ? String(brandId) : "",
         }}
-        clearHref={filtered ? listHref(path, sortParams(sort, DEFAULT_SORT)) : undefined}
+        clearHref={filtered ? listHref(path, { ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage) }) : undefined}
       />
       <DataTable
         columns={columns}

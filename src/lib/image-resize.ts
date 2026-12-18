@@ -8,6 +8,7 @@
  */
 
 import { IMAGE_ACCEPT, IMAGE_MAX_FILE_MB, IMAGE_MAX_SIDE } from "./limits";
+import { readAsDataUrl } from "./read-file";
 
 const QUALITY = 0.92;
 
@@ -48,13 +49,4 @@ export async function resizeImageFile(file: File): Promise<string> {
 
 function toBlob(canvas: HTMLCanvasElement, type: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, QUALITY));
-}
-
-function readAsDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("No se pudo leer la imagen convertida."));
-    reader.readAsDataURL(blob);
-  });
 }

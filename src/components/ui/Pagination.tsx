@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ApiMeta } from "@/lib/api";
-import { listHref } from "@/lib/params";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES } from "@/lib/limits";
+import { listHref, perPageParam } from "@/lib/params";
+import PageSizeSelect from "./PageSizeSelect";
 import styles from "./Pagination.module.css";
 
 type Props = {
@@ -9,15 +11,19 @@ type Props = {
   basePath: string;
   /** Otros parámetros que deben mantenerse al cambiar de página (p. ej. el orden). */
   query?: Record<string, string | undefined>;
+  /** Tamaño de página por defecto de este listado. */
+  defaultSize?: number;
 };
 
 /** Cuántas páginas se muestran a cada lado de la actual. */
 const WINDOW = 2;
 
 /** Paginación común: "Anterior 1 2 [3] 4 5 Siguiente". */
-export default function Pagination({ meta, basePath, query = {} }: Props) {
-  const { page, total_pages: totalPages, total } = meta;
-  const href = (n: number) => listHref(basePath, { ...query, page: n });
+export default function Pagination({ meta, basePath, query = {}, defaultSize = DEFAULT_PAGE_SIZE }: Props) {
+  const { page, total_pages: totalPages, total, per_page: perPage } = meta;
+  // El tamaño elegido se mantiene al cambiar de página.
+  const pageQuery = { ...query, per_page: perPageParam(perPage, defaultSize) };
+  const href = (n: number) => listHref(basePath, { ...pageQuery, page: n });
 
   const first = Math.max(1, page - WINDOW);
   const last = Math.min(totalPages, page + WINDOW);
@@ -25,9 +31,15 @@ export default function Pagination({ meta, basePath, query = {} }: Props) {
 
   return (
     <nav className={styles.pagination} aria-label="Paginación">
-      <span className={styles.summary}>
-        {total} {total === 1 ? "resultado" : "resultados"}
-      </span>
+      <div className={styles.info}>
+        <span className={styles.summary}>
+          {total} {total === 1 ? "resultado" : "resultados"}
+        </span>
+        {/* Solo tiene sentido si hay más resultados que el tamaño más pequeño. */}
+        {total > PAGE_SIZES[0] && (
+          <PageSizeSelect value={perPage} basePath={basePath} query={query} defaultSize={defaultSize} />
+        )}
+      </div>
 
       {totalPages > 1 && (
         <ul className={styles.pages}>

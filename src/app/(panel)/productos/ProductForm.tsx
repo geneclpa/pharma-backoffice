@@ -92,6 +92,19 @@ export default function ProductForm({ action, brands, brandManufacturers, produc
 
           <FormSection title="SEO">
             <Field
+              label="Slug (dirección del producto)"
+              name="slug"
+              defaultValue={product?.slug ?? ""}
+              error={errors.slug}
+              maxLength={MAX_LENGTHS.slug}
+              placeholder="Se genera a partir del nombre"
+              hint={
+                isEdit
+                  ? "Cámbialo solo si es necesario: cambia la dirección del producto en las tiendas. Vacío = se genera a partir del nombre."
+                  : "Déjalo vacío para generarlo a partir del nombre. Se guarda en minúsculas, sin tildes ni espacios."
+              }
+            />
+            <Field
               label="Meta título"
               name="meta_title"
               defaultValue={product?.meta_title ?? ""}

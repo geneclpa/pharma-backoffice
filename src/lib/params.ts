@@ -2,7 +2,7 @@
  * Lectura segura de valores que llegan en la URL.
  */
 
-import { SEARCH_MAX } from "./limits";
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES, SEARCH_MAX } from "./limits";
 
 type ParamValue = string | string[] | undefined;
 
@@ -14,6 +14,17 @@ function toPositiveInt(value: ParamValue): number | null {
 /** Número de página (?page=3). Si falta o no es válido, 1. */
 export function parsePage(value: ParamValue): number {
   return toPositiveInt(value) ?? 1;
+}
+
+/** Elementos por página (?per_page=50). Solo valores de PAGE_SIZES; si no, el de por defecto. */
+export function parsePerPage(value: ParamValue, fallback: number = DEFAULT_PAGE_SIZE): number {
+  const n = toPositiveInt(value);
+  return n !== null && (PAGE_SIZES as readonly number[]).includes(n) ? n : fallback;
+}
+
+/** per_page para la URL: no se escribe si es el valor por defecto (URL más limpia). */
+export function perPageParam(perPage: number, fallback: number = DEFAULT_PAGE_SIZE): string | undefined {
+  return perPage === fallback ? undefined : String(perPage);
 }
 
 /** Texto de búsqueda (?q=klorane). Sin espacios sobrantes y como mucho SEARCH_MAX caracteres. */

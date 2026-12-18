@@ -9,7 +9,7 @@ import RowActions from "@/components/ui/RowActions";
 import { getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
-import { parsePage } from "@/lib/params";
+import { parsePage, parsePerPage } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import type { User } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/users";
@@ -20,8 +20,8 @@ export const metadata = { title: "Usuarios" };
 
 export default async function UsersPage({ searchParams }: PageProps<"/usuarios">) {
   const section = await requirePageAccess(path);
-  const { page, ok } = await searchParams;
-  const [me, { items, meta }] = await Promise.all([getCurrentUser(), getPage<User>(api, parsePage(page))]);
+  const { page, ok, per_page } = await searchParams;
+  const [me, { items, meta }] = await Promise.all([getCurrentUser(), getPage<User>(api, parsePage(page), parsePerPage(per_page))]);
 
   const columns: Column<User>[] = [
     {

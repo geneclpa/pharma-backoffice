@@ -47,6 +47,8 @@ export type Product = {
   id: number;
   sku: string;
   name: string;
+  /** Parte de la dirección del producto en las tiendas, p. ej. "aposan-suero-250ml". */
+  slug: string | null;
   short_description: string | null;
   long_description: string | null;
   meta_title: string | null;
@@ -102,4 +104,16 @@ export type CatalogStats = {
   manufacturers: number;
   /** Solo llega para el rol admin. */
   users?: { total: number; active: number };
+};
+
+/** Resultado de importar un fichero (POST /api/v1/products/import). */
+export type ImportResult = {
+  file: string;
+  sku: string | null;
+  name?: string;
+  status: "created" | "updated" | "error";
+  images_total?: number;
+  images_ok?: number;
+  images_failed?: number;
+  error: string | null;
 };

@@ -13,7 +13,7 @@ import { ApiError, api, getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
 import { resourceUrl } from "@/lib/crud";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { listHref, parseId, parsePage } from "@/lib/params";
+import { listHref, parseId, parsePage, parsePerPage, perPageParam } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import { SKU_RANGE, SKU_STATUSES, SKU_STATUS_INFO, parseSkuStatus } from "@/lib/sku";
 import type { SkuRecord, SkuStatus, SkuSummary } from "@/lib/types";
@@ -23,7 +23,7 @@ import styles from "./control-sku.module.css";
 const { api: apiPath, path } = RESOURCES.skuControl;
 const products = RESOURCES.products.path;
 
-/** SKU por página en los listados. */
+/** SKU por página por defecto en los listados (se puede cambiar abajo). */
 const PER_PAGE = 50;
 
 export const metadata = { title: "Control de SKU" };
@@ -84,17 +84,22 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
   const status = parseSkuStatus(params.status);
   const from = parseId(params.from) ?? undefined;
   const page = parsePage(params.page);
+  const perPage = parsePerPage(params.per_page, PER_PAGE);
   const sku = typeof params.sku === "string" ? params.sku.trim() : "";
 
   const [user, summary, { items, meta }, lookup] = await Promise.all([
     getCurrentUser(),
     api.get<SkuSummary>(`${apiPath}/summary`).then((result) => result.data),
-    getPage<SkuRecord>(`${apiPath}/status/${status}`, page, PER_PAGE, { from }),
+    getPage<SkuRecord>(`${apiPath}/status/${status}`, page, perPage, { from }),
     sku ? lookupSku(sku) : null,
   ]);
 
   // Parámetros del listado que se conservan al navegar ("pending" es la pestaña por defecto).
-  const listParams = { status: status === "pending" ? undefined : status, from: from ? String(from) : undefined };
+  const listParams = {
+    status: status === "pending" ? undefined : status,
+    from: from ? String(from) : undefined,
+    per_page: perPageParam(perPage, PER_PAGE),
+  };
   const skuHref = (value: number) => listHref(path, { ...listParams, page, sku: value });
 
   return (
@@ -145,7 +150,7 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
         label="Estado de los SKU"
         tabs={SKU_STATUSES.map((value) => ({
           label: SKU_STATUS_INFO[value].plural,
-          href: listHref(path, { status: value === "pending" ? undefined : value }),
+          href: listHref(path, { status: value === "pending" ? undefined : value, per_page: listParams.per_page }),
           count: formatNumber(summary[value]),
           active: value === status,
         }))}
@@ -157,9 +162,9 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
         placeholder={String(SKU_RANGE.min)}
         inputMode="numeric"
         defaultValue={from ? String(from) : ""}
-        hidden={{ status: listParams.status }}
+        hidden={{ status: listParams.status, per_page: listParams.per_page }}
         buttonLabel="Filtrar"
-        clearHref={from ? listHref(path, { status: listParams.status }) : undefined}
+        clearHref={from ? listHref(path, { status: listParams.status, per_page: listParams.per_page }) : undefined}
       />
       <DataTable
         columns={columnsFor(status, skuHref)}
@@ -167,7 +172,7 @@ export default async function SkuControlPage({ searchParams }: PageProps<"/contr
         rowKey={(r) => r.sku}
         empty={`No hay SKU ${SKU_STATUS_INFO[status].plural.toLowerCase()}${from ? ` desde el ${from}` : ""}.`}
       />
-      <Pagination meta={meta} basePath={path} query={listParams} />
+      <Pagination meta={meta} basePath={path} query={listParams} defaultSize={PER_PAGE} />
     </>
   );
 }

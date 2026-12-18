@@ -12,6 +12,7 @@ const FIELDS = [
   "brand_id",
   "short_description",
   "long_description",
+  "slug",
   "meta_title",
   "meta_description",
 ] as const;
