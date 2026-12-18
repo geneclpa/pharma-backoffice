@@ -9,9 +9,9 @@ import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { getCurrentUser, requirePageAccess } from "@/lib/auth";
-import { parsePage } from "@/lib/params";
+import { listHref, parsePage } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
-import { listHref, parseSort, sortParams, type Sort } from "@/lib/sorting";
+import { parseSort, sortParams, type Sort } from "@/lib/sorting";
 import type { Product } from "@/lib/types";
 import { deleteProduct } from "./actions";
 

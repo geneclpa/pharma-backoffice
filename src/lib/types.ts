@@ -53,3 +53,26 @@ export type Product = {
   manufacturer_name: string;
   images: ProductImage[];
 };
+
+/** Estado de un SKU dentro del rango de control. */
+export type SkuStatus = "pending" | "uploaded" | "discarded";
+
+export type SkuRecord = {
+  sku: number;
+  status: SkuStatus;
+  /** Motivo del descarte. */
+  notes: string | null;
+  uploaded_at: string | null;
+  updated_at: string;
+  /** Nombre del producto si está subido. */
+  product_name: string | null;
+};
+
+export type SkuSummary = {
+  total: number;
+  uploaded: number;
+  pending: number;
+  discarded: number;
+  /** Porcentaje subido (0-100). */
+  progress: number;
+};

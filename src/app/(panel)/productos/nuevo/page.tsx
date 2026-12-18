@@ -7,14 +7,19 @@ import ProductForm from "../ProductForm";
 
 export const metadata = { title: "Nuevo producto" };
 
-export default async function NewProductPage() {
+export default async function NewProductPage({ searchParams }: PageProps<"/productos/nuevo">) {
   await requirePageAccess(RESOURCES.products.path);
-  const brands = await getSelectOptions(RESOURCES.brands.api);
+  const [brands, { sku }] = await Promise.all([getSelectOptions(RESOURCES.brands.api), searchParams]);
 
   return (
     <>
       <PageHeader title="Nuevo producto" />
-      <ProductForm action={saveProduct.bind(null, null)} brands={brands} />
+      <ProductForm
+        action={saveProduct.bind(null, null)}
+        brands={brands}
+        // Viene del control de SKU: ?sku=150001
+        defaultSku={typeof sku === "string" ? sku : undefined}
+      />
     </>
   );
 }

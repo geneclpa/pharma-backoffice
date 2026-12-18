@@ -1,0 +1,90 @@
+/* Resumen: barra de progreso */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.progressText {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.progressText strong {
+  color: var(--foreground);
+}
+
+/* Ficha de un SKU consultado */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+}
+
+.detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.detailTitle {
+  font-size: 1.25rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  font-size: 0.9375rem;
+}
+
+.facts dt {
+  color: var(--text-muted);
+}
+
+.facts a {
+  font-weight: 500;
+  color: var(--primary);
+}
+
+.facts a:hover {
+  text-decoration: underline;
+}
+
+.detailActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.actionForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.note {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.lookupError {
+  margin-bottom: 24px;
+}

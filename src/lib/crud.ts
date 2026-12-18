@@ -9,7 +9,7 @@ import { ApiError, api } from "./api";
 import type { FormState } from "./form-state";
 
 /** Código del mensaje de éxito que se muestra al volver al listado. */
-export type FlashCode = "creado" | "guardado" | "eliminado";
+export type FlashCode = "creado" | "guardado" | "eliminado" | "descartado" | "recuperado";
 
 /**
  * Lee campos de texto de un formulario.
@@ -46,6 +46,23 @@ function toFormState(error: unknown): FormState {
     return { message: error.message, errors: error.details };
   }
   throw error;
+}
+
+/**
+ * Ejecuta una llamada a la API y, si va bien, redirige.
+ * Si la API la rechaza, devuelve el error para mostrarlo en el formulario.
+ *
+ * @param call        La llamada, p. ej. () => api.delete(...)
+ * @param redirectTo  Página a la que ir si todo va bien
+ */
+export async function runAction(call: () => Promise<unknown>, redirectTo: string): Promise<FormState> {
+  try {
+    await call();
+  } catch (error) {
+    return toFormState(error);
+  }
+  // redirect() funciona lanzando un aviso interno: debe ir fuera del try.
+  redirect(redirectTo);
 }
 
 /**
@@ -86,10 +103,5 @@ export async function deleteResource(
   key: ResourceKey,
   listPath: string,
 ): Promise<FormState> {
-  try {
-    await api.delete(resourceUrl(apiPath, key));
-  } catch (error) {
-    return toFormState(error);
-  }
-  redirect(`${listPath}?ok=eliminado`);
+  return runAction(() => api.delete(resourceUrl(apiPath, key)), `${listPath}?ok=eliminado`);
 }

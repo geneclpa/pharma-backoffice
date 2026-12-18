@@ -1,0 +1,28 @@
+.bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  appearance: none;
+  overflow: hidden;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+/* Chrome, Edge y Safari */
+.bar::-webkit-progress-bar {
+  background: var(--surface-muted);
+}
+
+.bar::-webkit-progress-value {
+  /* Con muy poco avance se ve al menos un trocito. */
+  min-width: 4px;
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+/* Firefox */
+.bar::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: 999px;
+}

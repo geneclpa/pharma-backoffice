@@ -27,3 +27,12 @@
   outline-offset: -1px;
   border-color: transparent;
 }
+
+.clear {
+  font-size: 0.875rem;
+  color: var(--primary);
+}
+
+.clear:hover {
+  text-decoration: underline;
+}

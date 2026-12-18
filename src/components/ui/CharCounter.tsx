@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import styles from "./CharCounter.module.css";
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
   max: number;
 };
 
-const format = (n: number) => n.toLocaleString("es-ES");
+const format = (n: number) => formatNumber(n);
 
 /** "Quedan 591 de 800 caracteres"; en rojo si se supera el máximo. */
 export default function CharCounter({ count, max }: Props) {

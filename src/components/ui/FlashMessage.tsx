@@ -5,6 +5,8 @@ const MESSAGES: Record<string, string> = {
   creado: "Creado correctamente.",
   guardado: "Cambios guardados.",
   eliminado: "Eliminado correctamente.",
+  descartado: "SKU descartado.",
+  recuperado: "SKU recuperado: vuelve a estar pendiente.",
 };
 
 /** Mensaje de éxito tras volver de crear, editar o borrar (?ok=…). */

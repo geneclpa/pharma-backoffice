@@ -18,9 +18,11 @@ type Props = {
   brands: SelectOption[];
   /** Sin producto = alta; con producto = edición. */
   product?: Product;
+  /** SKU con el que empezar un alta (p. ej. desde el control de SKU). */
+  defaultSku?: string;
 };
 
-export default function ProductForm({ action, brands, product }: Props) {
+export default function ProductForm({ action, brands, product, defaultSku }: Props) {
   const isEdit = product !== undefined;
 
   return (
@@ -31,7 +33,7 @@ export default function ProductForm({ action, brands, product }: Props) {
             <Field
               label="SKU"
               name="sku"
-              defaultValue={product?.sku}
+              defaultValue={product?.sku ?? defaultSku}
               error={errors.sku}
               maxLength={MAX_LENGTHS.sku}
               // El SKU identifica al producto: no se cambia al editar.

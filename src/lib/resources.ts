@@ -7,6 +7,7 @@ export const RESOURCES = {
   manufacturers: { api: "/api/v1/manufacturers", path: "/fabricantes" },
   brands: { api: "/api/v1/brands", path: "/marcas" },
   products: { api: "/api/v1/products", path: "/productos" },
+  skuControl: { api: "/api/v1/sku-control", path: "/control-sku" },
 } as const;
 
 /** Dirección de la ficha de un elemento, p. ej. editHref("/productos", "ABC 1"). */

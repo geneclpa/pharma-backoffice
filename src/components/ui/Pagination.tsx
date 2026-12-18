@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ApiMeta } from "@/lib/api";
-import { listHref } from "@/lib/sorting";
+import { listHref } from "@/lib/params";
 import styles from "./Pagination.module.css";
 
 type Props = {

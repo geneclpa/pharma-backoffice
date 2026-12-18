@@ -37,18 +37,3 @@ export function sortParams(sort: Sort, fallback: Sort) {
   if (sort.field === fallback.field && sort.order === fallback.order) return {};
   return { sort: sort.field, order: sort.order };
 }
-
-/**
- * Dirección de una página del panel con sus parámetros,
- * p. ej. listHref("/productos", { page: 2, sort: "sku" }) → "/productos?page=2&sort=sku".
- * Omite los vacíos y la página 1.
- */
-export function listHref(basePath: string, params: Record<string, string | number | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === "" || (key === "page" && Number(value) === 1)) continue;
-    search.set(key, String(value));
-  }
-  const query = search.toString();
-  return query ? `${basePath}?${query}` : basePath;
-}
