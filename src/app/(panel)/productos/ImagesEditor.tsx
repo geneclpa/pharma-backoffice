@@ -6,8 +6,10 @@
  * - Imágenes nuevas: se pega su URL (la API la descarga al guardar) o se
  *   elige un archivo del ordenador (se reduce aquí mismo y se envía).
  *
+ * - El orden se cambia con ↑ y ↓; la primera es la imagen principal.
+ *
  * Nada cambia hasta pulsar "Guardar". La lista final viaja al servidor
- * como JSON en un campo oculto llamado "images".
+ * como JSON en un campo oculto llamado "images" (en este orden).
  */
 
 import { useState, type ChangeEvent } from "react";
@@ -107,6 +109,15 @@ export default function ImagesEditor({ images, errors }: Props) {
   const update = (key: string, changes: Partial<Item>) =>
     setItems((current) => current.map((item) => (item.key === key ? { ...item, ...changes } : item)));
   const remove = (key: string) => setItems((current) => current.filter((item) => item.key !== key));
+  /** Mueve una imagen un puesto arriba (-1) o abajo (+1). */
+  const move = (index: number, step: -1 | 1) =>
+    setItems((current) => {
+      const target = index + step;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   const add = () =>
     setItems((current) => [...current, { key: newKey(), source: "url", url: "", altText: "" }]);
 
@@ -158,6 +169,7 @@ export default function ImagesEditor({ images, errors }: Props) {
               <div className={styles.fields}>
                 <p className={styles.title}>
                   Imagen {position + 1}
+                  {position === 0 && <span className={styles.main}>Principal</span>}
                   {isNew && (
                     <span className={styles.badge}>
                       Nueva · {fromFile ? "se subirá al guardar" : "se descargará al guardar"}
@@ -228,9 +240,33 @@ export default function ImagesEditor({ images, errors }: Props) {
                 />
               </div>
 
-              <Button variant="secondary" small onClick={() => remove(item.key)} className={styles.remove}>
-                Quitar
-              </Button>
+              <div className={styles.actions}>
+                <div className={styles.order}>
+                  <Button
+                    variant="secondary"
+                    small
+                    onClick={() => move(position, -1)}
+                    disabled={position === 0}
+                    aria-label={`Subir la imagen ${position + 1}`}
+                    title="Subir"
+                  >
+                    ↑
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    small
+                    onClick={() => move(position, 1)}
+                    disabled={position === items.length - 1}
+                    aria-label={`Bajar la imagen ${position + 1}`}
+                    title="Bajar"
+                  >
+                    ↓
+                  </Button>
+                </div>
+                <Button variant="secondary" small onClick={() => remove(item.key)}>
+                  Quitar
+                </Button>
+              </div>
             </li>
           );
         })}

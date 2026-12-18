@@ -35,6 +35,8 @@ export type ProductImage = {
   url_webp: string | null;
   url_jpg: string | null;
   alt_text: string | null;
+  /** Orden dentro del producto (1 = principal). */
+  position?: number;
   original_url?: string | null;
   /** "error" si la API no pudo descargarla. */
   status?: "pending" | "processed" | "error";
