@@ -1,0 +1,17 @@
+.info {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* Celda "Creado" de los listados */
+.cell {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.by {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}

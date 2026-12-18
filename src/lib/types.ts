@@ -27,6 +27,7 @@ export type Brand = {
   created_by_name: string | null;
   manufacturer_id: number;
   manufacturer_name: string;
+  created_at: string;
   updated_at: string;
 };
 
@@ -54,6 +55,9 @@ export type Product = {
   meta_title: string | null;
   meta_description: string | null;
   active: number;
+  /** Nombre de quien lo creó (null si ese usuario ya no existe). */
+  created_by_name: string | null;
+  created_at: string;
   updated_at: string;
   brand_id: number;
   brand_name: string;

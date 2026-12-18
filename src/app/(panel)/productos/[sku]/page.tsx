@@ -9,6 +9,7 @@ import type { Product } from "@/lib/types";
 import { saveProduct } from "../actions";
 import { getBrandChoices } from "../brand-choices";
 import ProductForm from "../ProductForm";
+import RecordInfo from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.products;
 
@@ -30,6 +31,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
       <PageHeader
         title={product.name}
         description={`SKU ${product.sku} · ${product.brand_name} (${product.manufacturer_name})`}
+        meta={<RecordInfo {...product} />}
       />
       <FlashMessage code={ok} />
       <ProductForm

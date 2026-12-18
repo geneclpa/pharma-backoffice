@@ -14,6 +14,7 @@ import { parsePage } from "@/lib/params";
 import { RESOURCES, editHref } from "@/lib/resources";
 import type { User } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/users";
+import { createdColumn } from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.users;
 
@@ -42,6 +43,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/usuarios">
       cell: (u) =>
         Number(u.active) === 1 ? <Badge tone="success">Activo</Badge> : <Badge tone="muted">Desactivado</Badge>,
     },
+    createdColumn<User>(),
     { header: "Último acceso", cell: (u) => (u.last_login ? formatDateTime(u.last_login) : "Nunca") },
     // Los usuarios no se borran: se desactivan (así se conserva su historial).
     { header: "Acciones", align: "right", cell: (u) => <RowActions editHref={editHref(path, u.id)} /> },

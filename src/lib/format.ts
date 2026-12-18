@@ -12,6 +12,15 @@ export function formatNumber(value: number, maxDecimals = 0): string {
  * Si falta, un guion.
  */
 export function formatDateTime(value: string | null | undefined): string {
+  return formatApiDate(value, true);
+}
+
+/** Fecha de la API ("2026-08-22 16:43:07") → "22/08/2026". Si falta, un guion. */
+export function formatDate(value: string | null | undefined): string {
+  return formatApiDate(value, false);
+}
+
+function formatApiDate(value: string | null | undefined, withTime: boolean): string {
   if (!value) return "—";
   const date = new Date(value.replace(" ", "T"));
   if (Number.isNaN(date.getTime())) return value;
@@ -19,7 +28,6 @@ export function formatDateTime(value: string | null | undefined): string {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+    ...(withTime && { hour: "2-digit", minute: "2-digit" }),
   });
 }

@@ -10,6 +10,7 @@ import { changePassword, updateUser } from "../actions";
 import PasswordForm from "../PasswordForm";
 import UserForm from "../UserForm";
 import styles from "../usuarios.module.css";
+import RecordInfo from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.users;
 
@@ -24,7 +25,7 @@ export default async function EditUserPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <PageHeader title={`Editar usuario: ${user.name}`} />
+      <PageHeader title={`Editar usuario: ${user.name}`} meta={<RecordInfo created_at={user.created_at} />} />
       <FlashMessage code={ok} />
 
       <section className={styles.block}>

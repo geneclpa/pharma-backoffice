@@ -4,6 +4,12 @@
   padding: 20px 12px;
   background: var(--surface);
   border-right: 1px solid var(--border);
+  /* Se queda fijo al desplazar la página (listados largos). */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  overflow-y: auto; /* si el menú no cupiera en pantalla */
 }
 
 .brand {
@@ -47,6 +53,9 @@
     padding: 12px;
     border-right: none;
     border-bottom: 1px solid var(--border);
+    position: static;
+    height: auto;
+    overflow-y: visible;
   }
 
   .brand {

@@ -16,6 +16,7 @@ import { RESOURCES, editHref } from "@/lib/resources";
 import { parseSort, sortParams, type Sort } from "@/lib/sorting";
 import type { Product } from "@/lib/types";
 import { deleteProduct } from "./actions";
+import { createdColumn } from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.products;
 
@@ -70,6 +71,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     { header: "Marca", sortField: "brand", cell: (p) => p.brand_name },
     { header: "Fabricante", sortField: "manufacturer", cell: (p) => p.manufacturer_name },
     { header: "Imágenes", cell: (p) => p.images.length },
+    createdColumn<Product>(),
     {
       header: "Acciones",
       align: "right",

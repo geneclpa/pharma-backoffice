@@ -13,6 +13,7 @@ import { listHref, parsePage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Brand } from "@/lib/types";
 import { deleteBrand } from "./actions";
+import { createdColumn } from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.brands;
 
@@ -34,6 +35,7 @@ export default async function BrandsPage({ searchParams }: PageProps<"/marcas">)
       header: "Fabricante",
       cell: (b) => b.manufacturer_name,
     },
+    createdColumn<Brand>(),
     {
       header: "Acciones",
       align: "right",

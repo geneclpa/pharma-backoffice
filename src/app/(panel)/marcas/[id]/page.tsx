@@ -9,6 +9,7 @@ import { RESOURCES } from "@/lib/resources";
 import type { Brand } from "@/lib/types";
 import { saveBrand } from "../actions";
 import BrandForm from "../BrandForm";
+import RecordInfo from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.brands;
 
@@ -28,7 +29,7 @@ export default async function EditBrandPage({ params, searchParams }: PageProps<
 
   return (
     <>
-      <PageHeader title={`Editar marca: ${brand.name}`} />
+      <PageHeader title={`Editar marca: ${brand.name}`} meta={<RecordInfo {...brand} />} />
       <FlashMessage code={ok} />
       <BrandForm
         // Tras "Guardar y seguir editando" el formulario se vuelve a crear con lo guardado.

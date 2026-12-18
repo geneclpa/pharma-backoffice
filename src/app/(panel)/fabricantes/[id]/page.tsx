@@ -8,6 +8,7 @@ import { RESOURCES } from "@/lib/resources";
 import type { Manufacturer } from "@/lib/types";
 import { saveManufacturer } from "../actions";
 import ManufacturerForm from "../ManufacturerForm";
+import RecordInfo from "@/components/ui/RecordInfo";
 
 const { api, path } = RESOURCES.manufacturers;
 
@@ -22,7 +23,7 @@ export default async function EditManufacturerPage({ params, searchParams }: Pag
 
   return (
     <>
-      <PageHeader title={`Editar fabricante: ${manufacturer.name}`} />
+      <PageHeader title={`Editar fabricante: ${manufacturer.name}`} meta={<RecordInfo {...manufacturer} />} />
       <FlashMessage code={ok} />
       <ManufacturerForm
         // Tras "Guardar y seguir editando" el formulario se vuelve a crear con
