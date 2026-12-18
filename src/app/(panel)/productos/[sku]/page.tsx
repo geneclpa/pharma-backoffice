@@ -3,11 +3,11 @@ import FlashMessage from "@/components/ui/FlashMessage";
 import { getOne } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
 import { resourceUrl } from "@/lib/crud";
-import { getSelectOptions } from "@/lib/options";
 import { parseSegment } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Product } from "@/lib/types";
 import { saveProduct } from "../actions";
+import { getBrandChoices } from "../brand-choices";
 import ProductForm from "../ProductForm";
 
 const { api, path } = RESOURCES.products;
@@ -20,9 +20,9 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   const { ok } = await searchParams;
 
   // Las dos peticiones a la vez, para que la página cargue antes.
-  const [product, brands] = await Promise.all([
+  const [product, { options: brands, manufacturers }] = await Promise.all([
     getOne<Product>(resourceUrl(api, sku)),
-    getSelectOptions(RESOURCES.brands.api),
+    getBrandChoices(),
   ]);
 
   return (
@@ -39,6 +39,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         key={`${product.updated_at}|${product.images.map((image) => image.id).join(",")}`}
         action={saveProduct.bind(null, product.sku)}
         brands={brands}
+        brandManufacturers={manufacturers}
         product={product}
       />
     </>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import ApiForm from "@/components/ui/ApiForm";
 import Field from "@/components/ui/Field";
 import FormSection from "@/components/ui/FormSection";
@@ -10,20 +11,26 @@ import type { FormAction } from "@/lib/form-state";
 import { MAX_LENGTHS } from "@/lib/limits";
 import { RESOURCES } from "@/lib/resources";
 import type { Product } from "@/lib/types";
+import type { BrandManufacturers } from "./brand-choices";
 import ImagesEditor from "./ImagesEditor";
 
 type Props = {
   action: FormAction;
   /** Marcas para el desplegable (se ve el nombre, se envía el id). */
   brands: SelectOption[];
+  /** Fabricante de cada marca, para mostrarlo bajo el desplegable. */
+  brandManufacturers: BrandManufacturers;
   /** Sin producto = alta; con producto = edición. */
   product?: Product;
   /** SKU con el que empezar un alta (p. ej. desde el control de SKU). */
   defaultSku?: string;
 };
 
-export default function ProductForm({ action, brands, product, defaultSku }: Props) {
+export default function ProductForm({ action, brands, brandManufacturers, product, defaultSku }: Props) {
   const isEdit = product !== undefined;
+  // Marca elegida ahora mismo, para mostrar su fabricante.
+  const [brandId, setBrandId] = useState(product?.brand_id ? String(product.brand_id) : "");
+  const manufacturer = brandManufacturers[Number(brandId)];
 
   return (
     <ApiForm action={action} cancelHref={RESOURCES.products.path} allowStay>
@@ -56,7 +63,10 @@ export default function ProductForm({ action, brands, product, defaultSku }: Pro
               options={brands}
               placeholder="Elige una marca"
               defaultValue={product?.brand_id ?? ""}
+              onChange={(event) => setBrandId(event.target.value)}
               error={errors.brand_id}
+              // El fabricante no se elige: viene dado por la marca.
+              hint={manufacturer ? `Fabricante: ${manufacturer}` : "El fabricante se toma de la marca."}
               required
             />
           </FormSection>

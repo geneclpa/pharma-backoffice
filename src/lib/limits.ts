@@ -23,3 +23,6 @@ export const IMAGE_MAX_SIDE = 1200;
 export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 /** Máximo del archivo original elegido en el ordenador (antes de reducirlo). */
 export const IMAGE_MAX_FILE_MB = 25;
+
+/** Máximo del texto de búsqueda de los listados (API: SearchHelper::MAX_LENGTH). */
+export const SEARCH_MAX = 100;

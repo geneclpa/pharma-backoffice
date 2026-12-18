@@ -5,9 +5,10 @@ import DataTable, { type Column } from "@/components/ui/DataTable";
 import FlashMessage from "@/components/ui/FlashMessage";
 import Pagination from "@/components/ui/Pagination";
 import RowActions from "@/components/ui/RowActions";
+import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
-import { parsePage } from "@/lib/params";
+import { listHref, parsePage, parseSearch } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Brand } from "@/lib/types";
 import { deleteBrand } from "./actions";
@@ -18,8 +19,9 @@ export const metadata = { title: "Marcas" };
 
 export default async function BrandsPage({ searchParams }: PageProps<"/marcas">) {
   const section = await requirePageAccess(path);
-  const { page, ok } = await searchParams;
-  const { items, meta } = await getPage<Brand>(api, parsePage(page));
+  const { page, ok, q: qParam } = await searchParams;
+  const q = parseSearch(qParam);
+  const { items, meta } = await getPage<Brand>(api, parsePage(page), undefined, { q });
 
   const columns: Column<Brand>[] = [
     {
@@ -50,8 +52,21 @@ export default async function BrandsPage({ searchParams }: PageProps<"/marcas">)
         actions={<LinkButton href={`${path}/nueva`}>Nueva marca</LinkButton>}
       />
       <FlashMessage code={ok} />
-      <DataTable columns={columns} rows={items} rowKey={(b) => b.id} empty="Aún no hay marcas." />
-      <Pagination meta={meta} basePath={path} />
+      <SearchForm
+        action={path}
+        name="q"
+        label="Buscar"
+        placeholder="p. ej. avene"
+        defaultValue={q}
+        clearHref={q ? listHref(path, {}) : undefined}
+      />
+      <DataTable
+        columns={columns}
+        rows={items}
+        rowKey={(b) => b.id}
+        empty={q ? `No hay marcas que coincidan con «${q}».` : "Aún no hay marcas."}
+      />
+      <Pagination meta={meta} basePath={path} query={{ q: q || undefined }} />
     </>
   );
 }

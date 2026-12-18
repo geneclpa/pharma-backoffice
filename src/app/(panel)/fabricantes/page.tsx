@@ -5,9 +5,10 @@ import DataTable, { type Column } from "@/components/ui/DataTable";
 import FlashMessage from "@/components/ui/FlashMessage";
 import Pagination from "@/components/ui/Pagination";
 import RowActions from "@/components/ui/RowActions";
+import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
 import { requirePageAccess } from "@/lib/auth";
-import { parsePage } from "@/lib/params";
+import { listHref, parsePage, parseSearch } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Manufacturer } from "@/lib/types";
 import { deleteManufacturer } from "./actions";
@@ -18,8 +19,9 @@ export const metadata = { title: "Fabricantes" };
 
 export default async function ManufacturersPage({ searchParams }: PageProps<"/fabricantes">) {
   const section = await requirePageAccess(path);
-  const { page, ok } = await searchParams;
-  const { items, meta } = await getPage<Manufacturer>(api, parsePage(page));
+  const { page, ok, q: qParam } = await searchParams;
+  const q = parseSearch(qParam);
+  const { items, meta } = await getPage<Manufacturer>(api, parsePage(page), undefined, { q });
 
   const columns: Column<Manufacturer>[] = [
     {
@@ -57,8 +59,21 @@ export default async function ManufacturersPage({ searchParams }: PageProps<"/fa
         actions={<LinkButton href={`${path}/nuevo`}>Nuevo fabricante</LinkButton>}
       />
       <FlashMessage code={ok} />
-      <DataTable columns={columns} rows={items} rowKey={(m) => m.id} empty="Aún no hay fabricantes." />
-      <Pagination meta={meta} basePath={path} />
+      <SearchForm
+        action={path}
+        name="q"
+        label="Buscar"
+        placeholder="p. ej. pierre fabre"
+        defaultValue={q}
+        clearHref={q ? listHref(path, {}) : undefined}
+      />
+      <DataTable
+        columns={columns}
+        rows={items}
+        rowKey={(m) => m.id}
+        empty={q ? `No hay fabricantes que coincidan con «${q}».` : "Aún no hay fabricantes."}
+      />
+      <Pagination meta={meta} basePath={path} query={{ q: q || undefined }} />
     </>
   );
 }

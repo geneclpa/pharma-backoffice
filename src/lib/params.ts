@@ -2,6 +2,8 @@
  * Lectura segura de valores que llegan en la URL.
  */
 
+import { SEARCH_MAX } from "./limits";
+
 type ParamValue = string | string[] | undefined;
 
 function toPositiveInt(value: ParamValue): number | null {
@@ -12,6 +14,12 @@ function toPositiveInt(value: ParamValue): number | null {
 /** Número de página (?page=3). Si falta o no es válido, 1. */
 export function parsePage(value: ParamValue): number {
   return toPositiveInt(value) ?? 1;
+}
+
+/** Texto de búsqueda (?q=klorane). Sin espacios sobrantes y como mucho SEARCH_MAX caracteres. */
+export function parseSearch(value: ParamValue): string {
+  const text = Array.isArray(value) ? value[0] : value;
+  return (text ?? "").trim().slice(0, SEARCH_MAX);
 }
 
 /** Id de un recurso (/fabricantes/7). null si no es válido. */
