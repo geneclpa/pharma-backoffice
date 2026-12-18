@@ -6,6 +6,7 @@
  * que compartan este layout, pero NO aparece en la URL.
  */
 
+import SessionKeeper from "@/components/layout/SessionKeeper";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
 import { getCurrentUser } from "@/lib/auth";
@@ -19,7 +20,10 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
       <Sidebar role={user.role} />
       <div className={styles.main}>
         <Topbar user={user} />
-        <main className={styles.content}>{children}</main>
+        <main className={styles.content}>
+          <SessionKeeper />
+          {children}
+        </main>
       </div>
     </div>
   );

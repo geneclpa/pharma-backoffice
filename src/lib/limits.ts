@@ -26,7 +26,7 @@ export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gi
 export const IMAGE_MAX_FILE_MB = 25;
 
 /** Máximo del texto de búsqueda de los listados (API: SearchHelper::MAX_LENGTH). */
-export const SEARCH_MAX = 100;
+export const SEARCH_MAX = 300;
 
 /** Importación de fichas desde ficheros (API: ImportController). */
 export const IMPORT_ACCEPT = ".txt,.odt";

@@ -31,9 +31,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const section = await requirePageAccess(path);
   const { page, ok, sku, q: qParam, brand_id: brandParam, sort: sortParam, order, per_page } = await searchParams;
 
-  // Enlaces antiguos "?sku=…": ir directamente a la ficha.
+  // Enlaces antiguos "?sku=…": se muestran como una búsqueda en el listado.
   if (typeof sku === "string" && sku.trim() !== "") {
-    redirect(productHref(sku.trim().toUpperCase()));
+    redirect(listHref(path, { q: parseSearch(sku) }));
   }
 
   const q = parseSearch(qParam);
@@ -52,11 +52,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   ]);
   const brandName = brands.find((b) => b.value === brandId)?.label;
   const canDelete = user.role === "admin";
-
-  // Si lo buscado es exactamente un SKU, se abre su ficha sin pasar por la lista.
-  if (q && meta.total === 1 && items[0]?.sku.toUpperCase() === q.toUpperCase()) {
-    redirect(productHref(items[0].sku));
-  }
 
   // Parámetros que se conservan al ordenar y al cambiar de página.
   const filters = { q: q || undefined, brand_id: brandId ? String(brandId) : undefined, per_page: perPageParam(perPage) };
@@ -105,7 +100,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         action={path}
         name="q"
         label="Buscar"
-        placeholder="Nombre o SKU, p. ej. klorane avena"
+        placeholder="Nombre, SKU o slug, p. ej. klorane avena"
         defaultValue={q}
         // Al buscar se mantienen el orden y el tamaño de página.
         hidden={{ ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage) }}

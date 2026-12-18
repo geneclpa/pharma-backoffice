@@ -40,3 +40,38 @@
   font-size: 0.8125rem;
   color: var(--danger);
 }
+
+/* Contraseña con botón de ojo dentro del campo, a la derecha. */
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap .control {
+  padding-right: 44px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  color: var(--foreground);
+}
+
+.passwordToggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}

@@ -16,6 +16,8 @@ export type Role = "admin" | "user";
 
 type TokenInfo = {
   role: Role;
+  /** Momento en que se emitió el token (segundos desde 1970). */
+  iat: number;
   /** Momento en que caduca el token (segundos desde 1970). */
   exp: number;
 };
@@ -35,6 +37,7 @@ export function decodeToken(token: string): TokenInfo | null {
     if (typeof payload.exp !== "number" || !payload.data) return null;
     return {
       role: payload.data.role === "admin" ? "admin" : "user",
+      iat: typeof payload.iat === "number" ? payload.iat : payload.exp,
       exp: payload.exp,
     };
   } catch {
@@ -45,6 +48,16 @@ export function decodeToken(token: string): TokenInfo | null {
 /** true si el token ya caducó. */
 export function isExpired(info: TokenInfo): boolean {
   return info.exp * 1000 <= Date.now();
+}
+
+/**
+ * true si al token le queda menos de la mitad de su vida.
+ * Es el momento de renovarlo (ver /session/renew).
+ */
+export function needsRenewal(info: TokenInfo): boolean {
+  const lifetime = info.exp - info.iat;
+  const remaining = info.exp - Date.now() / 1000;
+  return remaining < lifetime / 2;
 }
 
 /** Devuelve el token guardado en la cookie, o null si no hay. */
@@ -63,6 +76,18 @@ export async function saveToken(token: string, maxAgeSeconds: number) {
     path: "/",
     maxAge: maxAgeSeconds, // caduca a la vez que el token
   });
+}
+
+/** Respuesta de la API al entrar (login) y al renovar la sesión. */
+export type TokenResponse = {
+  token: string;
+  /** Segundos de vida del token. */
+  expires_in: number;
+};
+
+/** Guarda el token que devolvió la API, con la duración que indica. */
+export async function saveTokenResponse(data: TokenResponse) {
+  await saveToken(data.token, Number(data.expires_in) || 3600);
 }
 
 /** Borra la cookie de sesión. */

@@ -1,0 +1,12 @@
+/* El aviso de sesión caducada queda fijo arriba al desplazarse. */
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: 16px;
+}
+
+.banner a {
+  color: inherit;
+  font-weight: 600;
+}

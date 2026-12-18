@@ -8,6 +8,7 @@
  */
 
 import "server-only"; // falla al compilar si se importa desde el navegador
+import { headers as requestHeaders } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getToken } from "./session";
 
@@ -50,6 +51,11 @@ type RequestOptions = {
   query?: Record<string, QueryValue>;
   /** false para llamadas sin sesión (solo el login). */
   auth?: boolean;
+  /**
+   * true: si la sesión no vale, lanzar ApiError en vez de ir al login
+   * (lo usa la renovación de sesión, que decide ella qué hacer).
+   */
+  throwOnUnauthorized?: boolean;
 };
 
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
@@ -62,16 +68,46 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
   return url.toString();
 }
 
+/** Mensaje cuando la sesión caduca en mitad de un envío de formulario. */
+export const SESSION_EXPIRED_MESSAGE =
+  "Tu sesión ha caducado. Para no perder lo que has escrito, abre el panel en otra pestaña, " +
+  "inicia sesión y vuelve a pulsar el botón aquí.";
+
+/**
+ * true si la petición actual es un envío de formulario (Server Action).
+ * Next.js marca esas peticiones con la cabecera "next-action".
+ */
+async function isServerAction(): Promise<boolean> {
+  try {
+    return (await requestHeaders()).has("next-action");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sin sesión válida:
+ * - Al ver una página → se cierra la sesión y se va al login.
+ * - Al enviar un formulario → se devuelve un error y el formulario
+ *   se queda como está, para no perder lo escrito.
+ */
+async function sessionExpired(throwAlways = false): Promise<never> {
+  if (throwAlways || (await isServerAction())) {
+    throw new ApiError(SESSION_EXPIRED_MESSAGE, 401, "SESSION_EXPIRED");
+  }
+  redirect("/logout");
+}
+
 export async function apiRequest<T>(
   path: string,
-  { method = "GET", body, query, auth = true }: RequestOptions = {},
+  { method = "GET", body, query, auth = true, throwOnUnauthorized = false }: RequestOptions = {},
 ): Promise<ApiResult<T>> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
 
   if (auth) {
     const token = await getToken();
-    if (!token) redirect("/logout");
+    if (!token) await sessionExpired(throwOnUnauthorized);
     headers.Authorization = `Bearer ${token}`;
   }
 
@@ -89,8 +125,8 @@ export async function apiRequest<T>(
 
   const json = await res.json().catch(() => null);
 
-  // Sesión caducada o token inválido → cerrar sesión y volver al login.
-  if (res.status === 401 && auth) redirect("/logout");
+  // Sesión caducada o token inválido.
+  if (res.status === 401 && auth) await sessionExpired(throwOnUnauthorized);
 
   if (!res.ok || json?.status !== "success") {
     throw new ApiError(

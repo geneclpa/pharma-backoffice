@@ -39,6 +39,14 @@ export default function LoginForm() {
         required
       />
 
+      <label className={styles.remember}>
+        <input type="checkbox" name="remember" defaultChecked={state.remember} />
+        <span>
+          Mantener la sesión iniciada
+          <small className={styles.rememberHint}>Durante 30 días. No lo marques en un ordenador compartido.</small>
+        </span>
+      </label>
+
       {state.error && <Alert>{state.error}</Alert>}
 
       <Button type="submit" block disabled={pending}>

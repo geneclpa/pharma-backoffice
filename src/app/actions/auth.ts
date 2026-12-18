@@ -8,17 +8,13 @@
 
 import { redirect } from "next/navigation";
 import { ApiError, apiRequest } from "@/lib/api";
-import { clearToken, saveToken } from "@/lib/session";
+import { clearToken, saveTokenResponse, type TokenResponse } from "@/lib/session";
 
 /** Lo que el formulario recibe de vuelta si algo sale mal. */
 export type LoginState = {
   error?: string;
   email?: string;
-};
-
-type LoginResponse = {
-  token: string;
-  expires_in: number;
+  remember?: boolean;
 };
 
 export async function login(
@@ -27,20 +23,22 @@ export async function login(
 ): Promise<LoginState> {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
+  // Casilla "Mantener la sesión iniciada": si está marcada llega "on".
+  const remember = formData.get("remember") === "on";
 
   if (!email || !password) {
-    return { error: "Escribe tu email y tu contraseña.", email };
+    return { error: "Escribe tu email y tu contraseña.", email, remember };
   }
 
   try {
-    const { data } = await apiRequest<LoginResponse>("/api/v1/auth/login", {
+    const { data } = await apiRequest<TokenResponse>("/api/v1/auth/login", {
       method: "POST",
-      body: { email, password },
+      body: { email, password, remember },
       auth: false,
     });
-    await saveToken(data.token, Number(data.expires_in) || 3600);
+    await saveTokenResponse(data);
   } catch (error) {
-    if (error instanceof ApiError) return { error: error.message, email };
+    if (error instanceof ApiError) return { error: error.message, email, remember };
     throw error;
   }
 
