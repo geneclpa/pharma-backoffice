@@ -101,13 +101,16 @@ export type User = {
   last_login?: string | null;
 };
 
+/** Cuántos hay en total y cuántos están activos. */
+export type StatusTotals = { total: number; active: number };
+
 /** Totales del catálogo (GET /api/v1/stats). */
 export type CatalogStats = {
-  products: number;
-  brands: number;
-  manufacturers: number;
+  products: StatusTotals;
+  brands: StatusTotals;
+  manufacturers: StatusTotals;
   /** Solo llega para el rol admin. */
-  users?: { total: number; active: number };
+  users?: StatusTotals;
 };
 
 /** Resultado de importar un fichero (POST /api/v1/products/import). */

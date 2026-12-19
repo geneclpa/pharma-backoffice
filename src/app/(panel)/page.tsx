@@ -6,10 +6,15 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
 import { navItemsFor } from "@/lib/navigation";
 import { RESOURCES } from "@/lib/resources";
-import type { CatalogStats } from "@/lib/types";
+import type { CatalogStats, StatusTotals } from "@/lib/types";
 import styles from "./home.module.css";
 
 export const metadata = { title: "Inicio" };
+
+/** "640 activos · 6 inactivos" ("activas" con ending = "as") */
+function statusDetail({ total, active }: StatusTotals, ending: "os" | "as" = "os") {
+  return `${formatNumber(active)} activ${ending} · ${formatNumber(total - active)} inactiv${ending}`;
+}
 
 export default async function HomePage() {
   const [user, { data: stats }] = await Promise.all([
@@ -22,29 +27,29 @@ export default async function HomePage() {
   const allowed = new Set(sections.map((item) => item.href));
   const hrefIfAllowed = (href: string) => (allowed.has(href) ? href : undefined);
 
+  const cards = [
+    { label: "Productos", totals: stats.products, path: RESOURCES.products.path },
+    { label: "Marcas", totals: stats.brands, path: RESOURCES.brands.path, ending: "as" as const },
+    { label: "Fabricantes", totals: stats.manufacturers, path: RESOURCES.manufacturers.path },
+    { label: "Usuarios", totals: stats.users, path: RESOURCES.users.path },
+  ];
+
   return (
     <>
       <PageHeader title={`Hola, ${user.name}`} description="Resumen del catálogo." />
 
       <StatGrid>
-        <StatCard
-          label="Productos"
-          value={formatNumber(stats.products)}
-          href={hrefIfAllowed(RESOURCES.products.path)}
-        />
-        <StatCard label="Marcas" value={formatNumber(stats.brands)} href={hrefIfAllowed(RESOURCES.brands.path)} />
-        <StatCard
-          label="Fabricantes"
-          value={formatNumber(stats.manufacturers)}
-          href={hrefIfAllowed(RESOURCES.manufacturers.path)}
-        />
-        {stats.users && (
-          <StatCard
-            label="Usuarios"
-            value={formatNumber(stats.users.total)}
-            detail={`${formatNumber(stats.users.active)} activos`}
-            href={hrefIfAllowed(RESOURCES.users.path)}
-          />
+        {cards.map(
+          ({ label, totals, path, ending }) =>
+            totals && (
+              <StatCard
+                key={path}
+                label={label}
+                value={formatNumber(totals.total)}
+                detail={statusDetail(totals, ending)}
+                href={hrefIfAllowed(path)}
+              />
+            ),
         )}
       </StatGrid>
 
