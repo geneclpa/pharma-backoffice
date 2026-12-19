@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { Fragment, type InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes } from "react";
 import { SEARCH_MAX } from "@/lib/limits";
 import Button from "./Button";
-import type { SelectOption } from "./SelectField";
+import FilterSelect, { type Filter } from "./FilterSelect";
 import styles from "./SearchForm.module.css";
 
 type Props = {
@@ -23,15 +23,8 @@ type Props = {
   buttonLabel?: string;
   /** Si se indica, muestra un enlace para quitar la búsqueda. */
   clearHref?: string;
-  /** Desplegables opcionales para filtrar junto a la búsqueda (p. ej. por marca). */
-  filters?: {
-    name: string;
-    label: string;
-    options: SelectOption[];
-    /** Texto de la opción "sin filtro", p. ej. "Todas las marcas". */
-    allLabel: string;
-    defaultValue?: string;
-  }[];
+  /** Desplegables opcionales (p. ej. por marca): se aplican al elegir, sin pulsar el botón. */
+  filters?: Filter[];
 };
 
 /** Buscador sencillo: envía lo escrito a la página indicada (?name=valor). */
@@ -57,6 +50,8 @@ export default function SearchForm({
         {label}
       </label>
       <input
+        // Al cambiar la búsqueda de la URL (p. ej. con "Quitar") se actualiza el texto.
+        key={defaultValue}
         id={`search-${name}`}
         name={name}
         type="search"
@@ -68,24 +63,7 @@ export default function SearchForm({
         required={required}
       />
       {filters.map((filter) => (
-        <Fragment key={filter.name}>
-          <label htmlFor={`search-${filter.name}`} className={styles.label}>
-            {filter.label}
-          </label>
-          <select
-            id={`search-${filter.name}`}
-            name={filter.name}
-            defaultValue={filter.defaultValue ?? ""}
-            className={styles.input}
-          >
-            <option value="">{filter.allLabel}</option>
-            {filter.options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </Fragment>
+        <FilterSelect key={filter.name} basePath={action} {...filter} />
       ))}
       <Button type="submit" variant="secondary">
         {buttonLabel}
