@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { InputHTMLAttributes } from "react";
+import { Fragment, type InputHTMLAttributes } from "react";
 import { SEARCH_MAX } from "@/lib/limits";
 import Button from "./Button";
 import type { SelectOption } from "./SelectField";
@@ -23,15 +23,15 @@ type Props = {
   buttonLabel?: string;
   /** Si se indica, muestra un enlace para quitar la búsqueda. */
   clearHref?: string;
-  /** Desplegable opcional para filtrar junto a la búsqueda (p. ej. por marca). */
-  filter?: {
+  /** Desplegables opcionales para filtrar junto a la búsqueda (p. ej. por marca). */
+  filters?: {
     name: string;
     label: string;
     options: SelectOption[];
     /** Texto de la opción "sin filtro", p. ej. "Todas las marcas". */
     allLabel: string;
     defaultValue?: string;
-  };
+  }[];
 };
 
 /** Buscador sencillo: envía lo escrito a la página indicada (?name=valor). */
@@ -46,7 +46,7 @@ export default function SearchForm({
   required = true,
   buttonLabel = "Buscar",
   clearHref,
-  filter,
+  filters = [],
 }: Props) {
   return (
     <form action={action} method="get" className={styles.form} role="search">
@@ -67,8 +67,8 @@ export default function SearchForm({
         maxLength={SEARCH_MAX}
         required={required}
       />
-      {filter && (
-        <>
+      {filters.map((filter) => (
+        <Fragment key={filter.name}>
           <label htmlFor={`search-${filter.name}`} className={styles.label}>
             {filter.label}
           </label>
@@ -85,8 +85,8 @@ export default function SearchForm({
               </option>
             ))}
           </select>
-        </>
-      )}
+        </Fragment>
+      ))}
       <Button type="submit" variant="secondary">
         {buttonLabel}
       </Button>

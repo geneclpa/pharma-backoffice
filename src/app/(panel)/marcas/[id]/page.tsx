@@ -10,6 +10,7 @@ import type { Brand } from "@/lib/types";
 import { saveBrand } from "../actions";
 import BrandForm from "../BrandForm";
 import RecordInfo from "@/components/ui/RecordInfo";
+import { InheritedStatusNotice } from "@/components/ui/Status";
 
 const { api, path } = RESOURCES.brands;
 
@@ -31,6 +32,7 @@ export default async function EditBrandPage({ params, searchParams }: PageProps<
     <>
       <PageHeader title={`Editar marca: ${brand.name}`} meta={<RecordInfo {...brand} />} />
       <FlashMessage code={ok} />
+      <InheritedStatusNotice record={brand} subject="esta marca" />
       <BrandForm
         // Tras "Guardar y seguir editando" el formulario se vuelve a crear con lo guardado.
         key={brand.updated_at}

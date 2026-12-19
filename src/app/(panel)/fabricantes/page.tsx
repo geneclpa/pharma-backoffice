@@ -14,6 +14,8 @@ import { RESOURCES } from "@/lib/resources";
 import type { Manufacturer } from "@/lib/types";
 import { deleteManufacturer } from "./actions";
 import { createdColumn } from "@/components/ui/RecordInfo";
+import { statusColumn } from "@/components/ui/Status";
+import { parseStatus, statusFilter, statusWord } from "@/lib/status";
 
 const { api, path } = RESOURCES.manufacturers;
 
@@ -21,10 +23,12 @@ export const metadata = { title: "Fabricantes" };
 
 export default async function ManufacturersPage({ searchParams }: PageProps<"/fabricantes">) {
   const section = await requirePageAccess(path);
-  const { page, ok, q: qParam, per_page } = await searchParams;
+  const { page, ok, q: qParam, active, per_page } = await searchParams;
   const q = parseSearch(qParam);
+  const status = parseStatus(active);
+  const filtered = Boolean(q || status);
   const { perPage, defaultSize } = await readPageSize(per_page);
-  const { items, meta } = await getPage<Manufacturer>(api, parsePage(page), perPage, { q });
+  const { items, meta } = await getPage<Manufacturer>(api, parsePage(page), perPage, { q, active: status });
 
   const columns: Column<Manufacturer>[] = [
     {
@@ -42,6 +46,7 @@ export default async function ManufacturersPage({ searchParams }: PageProps<"/fa
           "—"
         ),
     },
+    statusColumn<Manufacturer>("os"),
     createdColumn<Manufacturer>(),
     {
       header: "Acciones",
@@ -70,14 +75,21 @@ export default async function ManufacturersPage({ searchParams }: PageProps<"/fa
         placeholder="p. ej. pierre fabre"
         defaultValue={q}
         hidden={{ per_page: perPageParam(perPage, defaultSize) }}
-        clearHref={q ? listHref(path, { per_page: perPageParam(perPage, defaultSize) }) : undefined}
+        // Se puede filtrar solo por estado, sin escribir nada.
+        required={false}
+        filters={[statusFilter(status, "os")]}
+        clearHref={filtered ? listHref(path, { per_page: perPageParam(perPage, defaultSize) }) : undefined}
       />
-      <Paginated meta={meta} basePath={path} query={{ q: q || undefined }} defaultSize={defaultSize}>
+      <Paginated meta={meta} basePath={path} query={{ q: q || undefined, active: status }} defaultSize={defaultSize}>
         <DataTable
           columns={columns}
           rows={items}
           rowKey={(m) => m.id}
-          empty={q ? `No hay fabricantes que coincidan con «${q}».` : "Aún no hay fabricantes."}
+          empty={
+            filtered
+              ? `No hay fabricantes${statusWord(status, "os")}${q ? ` que coincidan con «${q}»` : ""}.`
+              : "Aún no hay fabricantes."
+          }
         />
       </Paginated>
     </>

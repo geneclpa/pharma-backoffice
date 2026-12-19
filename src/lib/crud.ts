@@ -34,6 +34,15 @@ export function toNumberOrNull(value: string | null): number | null {
   return value === null ? null : Number(value);
 }
 
+/**
+ * Estado elegido en el formulario, listo para añadir al body.
+ * Si no hay selector (altas), no se envía y la API usa el suyo.
+ */
+export function readStatus(formData: FormData): { active?: boolean } {
+  const value = formData.get("active");
+  return value === null ? {} : { active: value === "1" };
+}
+
 /** Identificador de un recurso: un número (id) o un texto (SKU). */
 export type ResourceKey = number | string;
 

@@ -13,3 +13,8 @@
   color: var(--success);
   background: var(--success-bg);
 }
+
+.warning {
+  color: var(--warning);
+  background: var(--warning-bg);
+}

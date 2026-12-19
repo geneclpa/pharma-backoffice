@@ -3,7 +3,9 @@
 import ApiForm from "@/components/ui/ApiForm";
 import Field from "@/components/ui/Field";
 import HtmlEditor from "@/components/ui/HtmlEditor";
+import StatusField from "@/components/ui/StatusField";
 import type { FormAction } from "@/lib/form-state";
+import { countOf } from "@/lib/format";
 import { MAX_LENGTHS } from "@/lib/limits";
 import { RESOURCES } from "@/lib/resources";
 import type { Manufacturer } from "@/lib/types";
@@ -35,6 +37,14 @@ export default function ManufacturerForm({ action, manufacturer }: Props) {
             defaultValue={manufacturer?.website ?? ""}
             error={errors.website}
           />
+          {manufacturer && (
+            <StatusField
+              active={manufacturer.active}
+              ending="os"
+              error={errors.active}
+              warning={`Al guardar, el fabricante quedará inactivo y con él ${countOf(manufacturer.active_brands ?? 0, "marca activa", "marcas activas")} y ${countOf(manufacturer.active_products ?? 0, "producto activo", "productos activos")}. Al reactivarlo, cada uno recuperará su propio estado.`}
+            />
+          )}
           <HtmlEditor
             label="Descripción corta"
             name="short_description"

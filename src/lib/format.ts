@@ -31,3 +31,8 @@ function formatApiDate(value: string | null | undefined, withTime: boolean): str
     ...(withTime && { hour: "2-digit", minute: "2-digit" }),
   });
 }
+
+/** Cantidad con su palabra, p. ej. "1 marca" o "129 marcas". */
+export function countOf(count: number, singular: string, plural: string): string {
+  return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
+}

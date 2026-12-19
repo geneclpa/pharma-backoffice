@@ -1,6 +1,6 @@
 "use server";
 
-import { deleteResource, readFields, saveResource, stayOnEdit, toNumberOrNull } from "@/lib/crud";
+import { deleteResource, readFields, readStatus, saveResource, stayOnEdit, toNumberOrNull } from "@/lib/crud";
 import type { FormState } from "@/lib/form-state";
 import { RESOURCES } from "@/lib/resources";
 import type { Product } from "@/lib/types";
@@ -43,6 +43,7 @@ export async function saveProduct(sku: string | null, _prev: FormState, formData
   const images = readImages(formData);
   const body = {
     ...values,
+    ...readStatus(formData),
     // Al editar, el SKU no cambia: es el de la URL.
     sku: sku ?? values.sku,
     brand_id: toNumberOrNull(values.brand_id),

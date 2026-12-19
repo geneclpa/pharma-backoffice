@@ -4,7 +4,9 @@ import ApiForm from "@/components/ui/ApiForm";
 import Field from "@/components/ui/Field";
 import HtmlEditor from "@/components/ui/HtmlEditor";
 import SelectField, { type SelectOption } from "@/components/ui/SelectField";
+import StatusField from "@/components/ui/StatusField";
 import type { FormAction } from "@/lib/form-state";
+import { countOf } from "@/lib/format";
 import { MAX_LENGTHS } from "@/lib/limits";
 import { RESOURCES } from "@/lib/resources";
 import type { Brand } from "@/lib/types";
@@ -39,6 +41,14 @@ export default function BrandForm({ action, manufacturers, brand }: Props) {
             error={errors.manufacturer_id}
             required
           />
+          {brand && (
+            <StatusField
+              active={brand.active}
+              ending="as"
+              error={errors.active}
+              warning={`Al guardar, la marca quedará inactiva y con ella ${countOf(brand.active_products ?? 0, "producto activo", "productos activos")}. Al reactivarla, cada producto recuperará su propio estado.`}
+            />
+          )}
           <HtmlEditor
             label="Descripción corta"
             name="short_description"

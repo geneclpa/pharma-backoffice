@@ -6,6 +6,7 @@ import Field from "@/components/ui/Field";
 import FormSection from "@/components/ui/FormSection";
 import HtmlEditor from "@/components/ui/HtmlEditor";
 import SelectField, { type SelectOption } from "@/components/ui/SelectField";
+import StatusField from "@/components/ui/StatusField";
 import TextAreaField from "@/components/ui/TextAreaField";
 import type { FormAction } from "@/lib/form-state";
 import { MAX_LENGTHS } from "@/lib/limits";
@@ -69,6 +70,14 @@ export default function ProductForm({ action, brands, brandManufacturers, produc
               hint={manufacturer ? `Fabricante: ${manufacturer}` : "El fabricante se toma de la marca."}
               required
             />
+            {product && (
+              <StatusField
+                active={product.active}
+                ending="os"
+                error={errors.active}
+                warning="Al guardar, el producto quedará inactivo. No se borra nada: podrás reactivarlo cuando quieras."
+              />
+            )}
           </FormSection>
 
           <FormSection title="Descripciones">

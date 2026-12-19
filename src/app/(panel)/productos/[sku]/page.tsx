@@ -10,6 +10,7 @@ import { saveProduct } from "../actions";
 import { getBrandChoices } from "../brand-choices";
 import ProductForm from "../ProductForm";
 import RecordInfo from "@/components/ui/RecordInfo";
+import { InheritedStatusNotice } from "@/components/ui/Status";
 
 const { api, path } = RESOURCES.products;
 
@@ -34,6 +35,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
         meta={<RecordInfo {...product} />}
       />
       <FlashMessage code={ok} />
+      <InheritedStatusNotice record={product} subject="este producto" />
       <ProductForm
         // Tras "Guardar y seguir editando" el formulario se vuelve a crear con
         // los datos guardados (si no, una imagen recién añadida seguiría como

@@ -1,34 +1,38 @@
 import type { Role } from "./session";
+import type { WithStatus } from "./status";
 
 /**
  * Forma de los datos que devuelve la API.
  */
 
-export type Manufacturer = {
+export type Manufacturer = WithStatus & {
   id: number;
   name: string;
   slug: string;
   short_description: string | null;
   long_description: string | null;
   website: string | null;
-  active: number;
   created_by_name: string | null;
   created_at: string;
   updated_at: string;
+  /** Marcas y productos que se desactivarían con él (solo en la ficha). */
+  active_brands?: number;
+  active_products?: number;
 };
 
-export type Brand = {
+export type Brand = WithStatus & {
   id: number;
   name: string;
   slug: string;
   short_description: string | null;
   long_description: string | null;
-  active: number;
   created_by_name: string | null;
   manufacturer_id: number;
   manufacturer_name: string;
   created_at: string;
   updated_at: string;
+  /** Productos que se desactivarían con la marca (solo en la ficha). */
+  active_products?: number;
 };
 
 export type ProductImage = {
@@ -44,7 +48,7 @@ export type ProductImage = {
   error_message?: string | null;
 };
 
-export type Product = {
+export type Product = WithStatus & {
   id: number;
   sku: string;
   name: string;
@@ -54,7 +58,6 @@ export type Product = {
   long_description: string | null;
   meta_title: string | null;
   meta_description: string | null;
-  active: number;
   /** Nombre de quien lo creó (null si ese usuario ya no existe). */
   created_by_name: string | null;
   created_at: string;

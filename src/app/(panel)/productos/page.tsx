@@ -17,6 +17,8 @@ import { parseSort, sortParams, type Sort } from "@/lib/sorting";
 import type { Product } from "@/lib/types";
 import { deleteProduct } from "./actions";
 import { createdColumn } from "@/components/ui/RecordInfo";
+import { statusColumn } from "@/components/ui/Status";
+import { parseStatus, statusFilter, statusWord } from "@/lib/status";
 
 const { api, path } = RESOURCES.products;
 
@@ -31,7 +33,7 @@ const productHref = (sku: string) => editHref(path, sku);
 
 export default async function ProductsPage({ searchParams }: PageProps<"/productos">) {
   const section = await requirePageAccess(path);
-  const { page, ok, sku, q: qParam, brand_id: brandParam, sort: sortParam, order, per_page } = await searchParams;
+  const { page, ok, sku, q: qParam, brand_id: brandParam, active, sort: sortParam, order, per_page } = await searchParams;
 
   // Enlaces antiguos "?sku=…": se muestran como una búsqueda en el listado.
   if (typeof sku === "string" && sku.trim() !== "") {
@@ -40,6 +42,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
 
   const q = parseSearch(qParam);
   const brandId = parseId(brandParam) ?? undefined;
+  const status = parseStatus(active);
   const { perPage, defaultSize } = await readPageSize(per_page);
   const sort = parseSort(sortParam, order, SORT_FIELDS, DEFAULT_SORT);
   const [user, brands, { items, meta }] = await Promise.all([
@@ -50,20 +53,26 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
       order: sort.order,
       q,
       brand_id: brandId,
+      active: status,
     }),
   ]);
   const brandName = brands.find((b) => b.value === brandId)?.label;
   const canDelete = user.role === "admin";
 
   // Parámetros que se conservan al ordenar y al cambiar de página.
-  const filters = { q: q || undefined, brand_id: brandId ? String(brandId) : undefined, per_page: perPageParam(perPage, defaultSize) };
+  const filters = {
+    q: q || undefined,
+    brand_id: brandId ? String(brandId) : undefined,
+    active: status,
+    per_page: perPageParam(perPage, defaultSize),
+  };
   const listQuery = (s: Sort) => ({ ...sortParams(s, DEFAULT_SORT), ...filters });
-  const filtered = Boolean(q || brandId);
+  const filtered = Boolean(q || brandId || status);
 
   // Mensaje cuando no hay resultados, según los filtros usados.
   const emptyText = !filtered
     ? "Aún no hay productos."
-    : `No hay productos${brandName ? ` de ${brandName}` : ""}${q ? ` que coincidan con «${q}»` : ""}.`;
+    : `No hay productos${statusWord(status, "os")}${brandName ? ` de ${brandName}` : ""}${q ? ` que coincidan con «${q}»` : ""}.`;
 
   const columns: Column<Product>[] = [
     { header: "SKU", sortField: "sku", cell: (p) => p.sku },
@@ -71,6 +80,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     { header: "Marca", sortField: "brand", cell: (p) => p.brand_name },
     { header: "Fabricante", sortField: "manufacturer", cell: (p) => p.manufacturer_name },
     { header: "Imágenes", cell: (p) => p.images.length },
+    statusColumn<Product>("os"),
     createdColumn<Product>(),
     {
       header: "Acciones",
@@ -107,15 +117,18 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
         defaultValue={q}
         // Al buscar se mantienen el orden y el tamaño de página.
         hidden={{ ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage, defaultSize) }}
-        // Se puede filtrar solo por marca, sin escribir nada.
+        // Se puede filtrar solo por marca o estado, sin escribir nada.
         required={false}
-        filter={{
-          name: "brand_id",
-          label: "Marca",
-          options: brands,
-          allLabel: "Todas las marcas",
-          defaultValue: brandId ? String(brandId) : "",
-        }}
+        filters={[
+          {
+            name: "brand_id",
+            label: "Marca",
+            options: brands,
+            allLabel: "Todas las marcas",
+            defaultValue: brandId ? String(brandId) : "",
+          },
+          statusFilter(status, "os"),
+        ]}
         clearHref={filtered ? listHref(path, { ...sortParams(sort, DEFAULT_SORT), per_page: perPageParam(perPage, defaultSize) }) : undefined}
       />
       <Paginated meta={meta} basePath={path} query={listQuery(sort)} defaultSize={defaultSize}>
