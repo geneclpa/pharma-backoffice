@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { activeHref } from "@/lib/navigation";
 
 type Props = {
   href: string;
@@ -16,9 +17,7 @@ type Props = {
 };
 
 export default function NavLink({ href, className, activeClassName, children }: Props) {
-  const pathname = usePathname();
-  // "/" solo está activo en el inicio; el resto también en sus subpáginas.
-  const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = activeHref(usePathname()) === href;
 
   return (
     <Link
