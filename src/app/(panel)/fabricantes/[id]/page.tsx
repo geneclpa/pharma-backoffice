@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
 import FlashMessage from "@/components/ui/FlashMessage";
 import { getOne } from "@/lib/api";
-import { requirePageAccess } from "@/lib/auth";
+import { isAdminUser, requirePageAccess } from "@/lib/auth";
 import { parseId } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
 import type { Manufacturer } from "@/lib/types";
@@ -19,7 +19,11 @@ export default async function EditManufacturerPage({ params, searchParams }: Pag
   const id = parseId((await params).id);
   if (id === null) notFound();
 
-  const [manufacturer, { ok }] = await Promise.all([getOne<Manufacturer>(`${api}/${id}`), searchParams]);
+  const [manufacturer, { ok }, isAdmin] = await Promise.all([
+    getOne<Manufacturer>(`${api}/${id}`),
+    searchParams,
+    isAdminUser(),
+  ]);
 
   return (
     <>
@@ -31,6 +35,7 @@ export default async function EditManufacturerPage({ params, searchParams }: Pag
         key={manufacturer.updated_at}
         action={saveManufacturer.bind(null, id)}
         manufacturer={manufacturer}
+        canChangeStatus={isAdmin}
       />
     </>
   );

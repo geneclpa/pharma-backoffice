@@ -7,7 +7,7 @@ import Paginated from "@/components/ui/Paginated";
 import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
-import { requirePageAccess } from "@/lib/auth";
+import { isAdminUser, requirePageAccess } from "@/lib/auth";
 import { readPageSize } from "@/lib/page-size";
 import { listHref, parsePage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
@@ -23,6 +23,7 @@ export const metadata = { title: "Marcas" };
 
 export default async function BrandsPage({ searchParams }: PageProps<"/marcas">) {
   const section = await requirePageAccess(path);
+  const canDelete = await isAdminUser();
   const { page, ok, q: qParam, active, per_page } = await searchParams;
   const q = parseSearch(qParam);
   const status = parseStatus(active);
@@ -47,7 +48,7 @@ export default async function BrandsPage({ searchParams }: PageProps<"/marcas">)
       cell: (b) => (
         <RowActions
           editHref={`${path}/${b.id}`}
-          deleteAction={deleteBrand.bind(null, b.id)}
+          deleteAction={canDelete ? deleteBrand.bind(null, b.id) : undefined}
           confirmMessage={`¿Eliminar la marca "${b.name}"?`}
         />
       ),

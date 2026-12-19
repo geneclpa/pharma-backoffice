@@ -80,3 +80,9 @@
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
+
+.control:disabled {
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  cursor: not-allowed;
+}

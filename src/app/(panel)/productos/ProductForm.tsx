@@ -25,9 +25,11 @@ type Props = {
   product?: Product;
   /** SKU con el que empezar un alta (p. ej. desde el control de SKU). */
   defaultSku?: string;
+  /** ¿Puede cambiar el estado? (solo el admin) Por defecto, no. */
+  canChangeStatus?: boolean;
 };
 
-export default function ProductForm({ action, brands, brandManufacturers, product, defaultSku }: Props) {
+export default function ProductForm({ action, brands, brandManufacturers, product, defaultSku, canChangeStatus = false }: Props) {
   const isEdit = product !== undefined;
   // Marca elegida ahora mismo, para mostrar su fabricante.
   const [brandId, setBrandId] = useState(product?.brand_id ? String(product.brand_id) : "");
@@ -73,6 +75,7 @@ export default function ProductForm({ action, brands, brandManufacturers, produc
             {product && (
               <StatusField
                 active={product.active}
+                canChange={canChangeStatus}
                 ending="os"
                 error={errors.active}
                 warning="Al guardar, el producto quedará inactivo. No se borra nada: podrás reactivarlo cuando quieras."

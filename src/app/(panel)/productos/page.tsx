@@ -8,7 +8,7 @@ import Paginated from "@/components/ui/Paginated";
 import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
-import { getCurrentUser, requirePageAccess } from "@/lib/auth";
+import { isAdminUser, requirePageAccess } from "@/lib/auth";
 import { getSelectOptions } from "@/lib/options";
 import { readPageSize } from "@/lib/page-size";
 import { listHref, parseId, parsePage, parseSearch, perPageParam } from "@/lib/params";
@@ -45,8 +45,8 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
   const status = parseStatus(active);
   const { perPage, defaultSize } = await readPageSize(per_page);
   const sort = parseSort(sortParam, order, SORT_FIELDS, DEFAULT_SORT);
-  const [user, brands, { items, meta }] = await Promise.all([
-    getCurrentUser(),
+  const [canDelete, brands, { items, meta }] = await Promise.all([
+    isAdminUser(),
     getSelectOptions(RESOURCES.brands.api),
     getPage<Product>(api, parsePage(page), perPage, {
       sort: sort.field,
@@ -57,7 +57,6 @@ export default async function ProductsPage({ searchParams }: PageProps<"/product
     }),
   ]);
   const brandName = brands.find((b) => b.value === brandId)?.label;
-  const canDelete = user.role === "admin";
 
   // Parámetros que se conservan al ordenar y al cambiar de página.
   const filters = {

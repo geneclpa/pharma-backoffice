@@ -22,8 +22,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/productos", label: "Productos", roles: ALL },
   { href: "/productos/importar", label: "Importar productos", roles: ALL },
   { href: "/control-sku", label: "Control de SKU", roles: ALL },
-  { href: "/fabricantes", label: "Fabricantes", roles: ADMIN },
-  { href: "/marcas", label: "Marcas", roles: ADMIN },
+  { href: "/fabricantes", label: "Fabricantes", roles: ALL },
+  { href: "/marcas", label: "Marcas", roles: ALL },
   { href: "/usuarios", label: "Usuarios", roles: ADMIN },
 ];
 

@@ -41,3 +41,11 @@ export async function requirePageAccess(href: string): Promise<NavItem> {
   if (!item.roles.includes(user.role)) redirect("/");
   return item;
 }
+
+/**
+ * ¿Es administrador? Solo él puede eliminar, activar y desactivar productos,
+ * marcas y fabricantes. La API también lo comprueba.
+ */
+export async function isAdminUser(): Promise<boolean> {
+  return (await getCurrentUser()).role === "admin";
+}

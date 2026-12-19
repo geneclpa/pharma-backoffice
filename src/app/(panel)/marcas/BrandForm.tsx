@@ -17,9 +17,11 @@ type Props = {
   manufacturers: SelectOption[];
   /** Sin marca = alta; con marca = edición. */
   brand?: Brand;
+  /** ¿Puede cambiar el estado? (solo el admin) Por defecto, no. */
+  canChangeStatus?: boolean;
 };
 
-export default function BrandForm({ action, manufacturers, brand }: Props) {
+export default function BrandForm({ action, manufacturers, brand, canChangeStatus = false }: Props) {
   return (
     <ApiForm action={action} cancelHref={RESOURCES.brands.path} allowStay>
       {(errors) => (
@@ -44,6 +46,7 @@ export default function BrandForm({ action, manufacturers, brand }: Props) {
           {brand && (
             <StatusField
               active={brand.active}
+              canChange={canChangeStatus}
               ending="as"
               error={errors.active}
               warning={`Al guardar, la marca quedará inactiva y con ella ${countOf(brand.active_products ?? 0, "producto activo", "productos activos")}. Al reactivarla, cada producto recuperará su propio estado.`}

@@ -7,7 +7,7 @@ import Paginated from "@/components/ui/Paginated";
 import RowActions from "@/components/ui/RowActions";
 import SearchForm from "@/components/ui/SearchForm";
 import { getPage } from "@/lib/api";
-import { requirePageAccess } from "@/lib/auth";
+import { isAdminUser, requirePageAccess } from "@/lib/auth";
 import { readPageSize } from "@/lib/page-size";
 import { listHref, parsePage, parseSearch, perPageParam } from "@/lib/params";
 import { RESOURCES } from "@/lib/resources";
@@ -23,6 +23,7 @@ export const metadata = { title: "Fabricantes" };
 
 export default async function ManufacturersPage({ searchParams }: PageProps<"/fabricantes">) {
   const section = await requirePageAccess(path);
+  const canDelete = await isAdminUser();
   const { page, ok, q: qParam, active, per_page } = await searchParams;
   const q = parseSearch(qParam);
   const status = parseStatus(active);
@@ -54,7 +55,7 @@ export default async function ManufacturersPage({ searchParams }: PageProps<"/fa
       cell: (m) => (
         <RowActions
           editHref={`${path}/${m.id}`}
-          deleteAction={deleteManufacturer.bind(null, m.id)}
+          deleteAction={canDelete ? deleteManufacturer.bind(null, m.id) : undefined}
           confirmMessage={`¿Eliminar el fabricante "${m.name}"?`}
         />
       ),

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import PageHeader from "@/components/layout/PageHeader";
 import FlashMessage from "@/components/ui/FlashMessage";
 import { getOne } from "@/lib/api";
-import { requirePageAccess } from "@/lib/auth";
+import { isAdminUser, requirePageAccess } from "@/lib/auth";
 import { parseId } from "@/lib/params";
 import { getSelectOptions } from "@/lib/options";
 import { RESOURCES } from "@/lib/resources";
@@ -21,11 +21,12 @@ export default async function EditBrandPage({ params, searchParams }: PageProps<
   const id = parseId((await params).id);
   if (id === null) notFound();
 
-  // Las dos peticiones a la vez, para que la página cargue antes.
-  const [brand, manufacturers, { ok }] = await Promise.all([
+  // Todas las peticiones a la vez, para que la página cargue antes.
+  const [brand, manufacturers, { ok }, isAdmin] = await Promise.all([
     getOne<Brand>(`${api}/${id}`),
     getSelectOptions(RESOURCES.manufacturers.api),
     searchParams,
+    isAdminUser(),
   ]);
 
   return (
@@ -39,6 +40,7 @@ export default async function EditBrandPage({ params, searchParams }: PageProps<
         action={saveBrand.bind(null, id)}
         manufacturers={manufacturers}
         brand={brand}
+        canChangeStatus={isAdmin}
       />
     </>
   );

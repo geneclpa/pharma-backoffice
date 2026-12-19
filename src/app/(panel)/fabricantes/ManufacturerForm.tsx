@@ -14,9 +14,11 @@ type Props = {
   action: FormAction;
   /** Sin fabricante = alta; con fabricante = edición. */
   manufacturer?: Manufacturer;
+  /** ¿Puede cambiar el estado? (solo el admin) Por defecto, no. */
+  canChangeStatus?: boolean;
 };
 
-export default function ManufacturerForm({ action, manufacturer }: Props) {
+export default function ManufacturerForm({ action, manufacturer, canChangeStatus = false }: Props) {
   return (
     <ApiForm action={action} cancelHref={RESOURCES.manufacturers.path} allowStay>
       {(errors) => (
@@ -40,6 +42,7 @@ export default function ManufacturerForm({ action, manufacturer }: Props) {
           {manufacturer && (
             <StatusField
               active={manufacturer.active}
+              canChange={canChangeStatus}
               ending="os"
               error={errors.active}
               warning={`Al guardar, el fabricante quedará inactivo y con él ${countOf(manufacturer.active_brands ?? 0, "marca activa", "marcas activas")} y ${countOf(manufacturer.active_products ?? 0, "producto activo", "productos activos")}. Al reactivarlo, cada uno recuperará su propio estado.`}
