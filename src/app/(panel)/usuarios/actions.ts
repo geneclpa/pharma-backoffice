@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { readFields, resourceUrl, runAction, saveResource } from "@/lib/crud";
 import type { FormState } from "@/lib/form-state";
 import { RESOURCES, editHref } from "@/lib/resources";
+import { PASSWORD_MISMATCH } from "@/lib/users";
 
 const { api: apiPath, path } = RESOURCES.users;
 
@@ -19,7 +20,7 @@ function readPassword(formData: FormData): { password: string; error?: FormState
       password,
       error: {
         message: "Revisa los campos marcados.",
-        errors: { password_confirm: "Las contraseñas no coinciden." },
+        errors: { password_confirm: PASSWORD_MISMATCH },
       },
     };
   }

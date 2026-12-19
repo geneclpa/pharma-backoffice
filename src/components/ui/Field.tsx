@@ -11,6 +11,8 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   /** Mensaje de error de este campo (p. ej. el que devuelve la API). */
   error?: string;
   hint?: string;
+  /** Mensaje en verde cuando el valor es correcto. */
+  success?: string;
   /** Muestra "Quedan X de maxLength caracteres" debajo (requiere maxLength). */
   counter?: boolean;
 };
@@ -24,6 +26,7 @@ export default function Field({
   label,
   error,
   hint,
+  success,
   id,
   counter = false,
   defaultValue,
@@ -48,7 +51,7 @@ export default function Field({
   );
 
   return (
-    <FieldShell label={label} controlId={controlId} errorId={errorId} error={error} hint={hint}>
+    <FieldShell label={label} controlId={controlId} errorId={errorId} error={error} hint={hint} success={success}>
       {isPassword ? (
         <div className={styles.passwordWrap}>
           {input}

@@ -25,18 +25,21 @@ type Props = {
   errorId: string;
   error?: string;
   hint?: string;
+  /** Mensaje en verde cuando el valor es correcto (sustituye a la ayuda). */
+  success?: string;
   children: ReactNode;
 };
 
 /** Envoltorio común de cualquier campo: etiqueta + control + ayuda + error. */
-export default function FieldShell({ label, controlId, errorId, error, hint, children }: Props) {
+export default function FieldShell({ label, controlId, errorId, error, hint, success, children }: Props) {
   return (
     <div className={styles.field}>
       <label htmlFor={controlId} className={styles.label}>
         {label}
       </label>
       {children}
-      {hint && !error && <p className={styles.hint}>{hint}</p>}
+      {success && !error && <p className={styles.success}>{success}</p>}
+      {hint && !error && !success && <p className={styles.hint}>{hint}</p>}
       {error && (
         <p id={errorId} className={styles.error}>
           {error}

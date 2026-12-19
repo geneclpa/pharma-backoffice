@@ -17,5 +17,8 @@ export const ROLE_OPTIONS = (Object.keys(ROLE_LABELS) as Role[]).map((value) => 
 export const ROLE_HINT =
   "Editor: productos y control de SKU. Administrador: además fabricantes, marcas y usuarios.";
 
+/** Aviso al escribir y al guardar si las dos contraseñas son distintas. */
+export const PASSWORD_MISMATCH = "Las contraseñas no coinciden.";
+
 /** Longitudes de la tabla users y mínimo de la contraseña (UserController). */
 export const USER_LIMITS = { name: 100, email: 150, passwordMin: 12 } as const;
