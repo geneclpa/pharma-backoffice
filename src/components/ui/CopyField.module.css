@@ -1,0 +1,10 @@
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-geist-mono), monospace;
+}

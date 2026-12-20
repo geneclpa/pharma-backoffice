@@ -68,7 +68,7 @@ export function stayOnEdit<T>(
 }
 
 /** Convierte un error de la API en estado de formulario. */
-function toFormState(error: unknown): FormState {
+export function toFormState(error: unknown): FormState {
   if (error instanceof ApiError) {
     return { message: error.message, errors: error.details };
   }

@@ -104,6 +104,21 @@ export type User = {
   last_login?: string | null;
 };
 
+/** Tienda de un cliente, que lee el catálogo con su clave. */
+export type Shop = {
+  id: number;
+  name: string;
+  url: string | null;
+  /** Últimos caracteres de la clave, para reconocerla (la clave no se guarda). */
+  key_hint: string;
+  /** 1 = su clave funciona, 0 = anulada. */
+  active: number;
+  last_used_at: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 /** Cuántos hay en total y cuántos están activos. */
 export type StatusTotals = { total: number; active: number };
 
