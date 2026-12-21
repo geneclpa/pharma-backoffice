@@ -45,10 +45,25 @@
   object-fit: contain;
 }
 
+.figure {
+  /* Deslizar el dedo cambia de imagen en vez de mover la página. */
+  touch-action: pan-y;
+}
+
 .caption {
   font-size: 0.875rem;
   color: #444;
   text-align: center;
+}
+
+.caption:empty {
+  display: none;
+}
+
+.counter {
+  margin-right: 8px;
+  font-weight: 600;
+  color: #1a1d21;
 }
 
 .close {
@@ -66,6 +81,38 @@
   cursor: pointer;
 }
 
-.close:hover {
+.close:hover,
+.arrow:hover {
   background: var(--primary);
+}
+
+/* Flechas a media altura, medio fuera de la ventana como la ✕. */
+.arrow {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: #fff;
+  background: #1a1d21;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.arrow:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.previous {
+  left: -22px;
+}
+
+.next {
+  right: -22px;
 }

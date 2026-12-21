@@ -15,7 +15,7 @@
 import { useState, type ChangeEvent } from "react";
 import Button from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
-import ZoomableImage from "@/components/ui/ZoomableImage";
+import ZoomableImage, { type ZoomImage } from "@/components/ui/ZoomableImage";
 import { resizeImageFile } from "@/lib/image-resize";
 import { IMAGE_ACCEPT } from "@/lib/limits";
 import type { ProductImage } from "@/lib/types";
@@ -138,6 +138,12 @@ export default function ImagesEditor({ images, errors }: Props) {
   // Los data URL son texto: su longitud es (casi) el peso que viaja.
   const uploadBytes = sent.reduce((total, item) => total + (item.data?.length ?? 0), 0);
 
+  // Las imágenes que se pueden ver, en su orden: al ampliar una se pasa a las demás.
+  const gallery: (ZoomImage & { key: string })[] = items.flatMap((item, position) => {
+    const src = previewOf(item);
+    return src ? [{ key: item.key, src, alt: item.altText || `Imagen ${position + 1}` }] : [];
+  });
+
   return (
     <div className={styles.editor}>
       <input type="hidden" name="images" value={JSON.stringify(sent.map(toPayload))} />
@@ -155,8 +161,8 @@ export default function ImagesEditor({ images, errors }: Props) {
               <div className={styles.thumb}>
                 {preview ? (
                   <ZoomableImage
-                    src={preview}
-                    alt={item.altText || `Imagen ${position + 1}`}
+                    images={gallery}
+                    index={gallery.findIndex((image) => image.key === item.key)}
                     className={styles.image}
                   />
                 ) : (
