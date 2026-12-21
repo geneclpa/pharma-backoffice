@@ -9,6 +9,7 @@
  */
 
 import { cookies } from "next/headers";
+import { LIST_MEMORY_COOKIE } from "./list-memory";
 
 export const SESSION_COOKIE = "pharma_token";
 
@@ -90,8 +91,9 @@ export async function saveTokenResponse(data: TokenResponse) {
   await saveToken(data.token, Number(data.expires_in) || 3600);
 }
 
-/** Borra la cookie de sesión. */
+/** Borra la cookie de sesión y, con ella, las búsquedas recordadas de los listados. */
 export async function clearToken() {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete(LIST_MEMORY_COOKIE);
 }

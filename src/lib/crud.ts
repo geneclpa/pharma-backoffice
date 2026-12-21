@@ -4,10 +4,12 @@
  */
 
 import "server-only";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { readAfterSave } from "./after-save";
 import { ApiError, api } from "./api";
 import type { FormState } from "./form-state";
+import { LIST_MEMORY_COOKIE, rememberedListHref } from "./list-memory";
 import { editHref } from "./resources";
 
 /** Código del mensaje de éxito que se muestra al volver al listado. */
@@ -67,6 +69,12 @@ export function stayOnEdit<T>(
   return (saved) => editHref(listPath, keyOf(saved));
 }
 
+/** Listado con la búsqueda que tenía (si la hay) y el aviso de éxito. */
+async function listHrefWithMessage(listPath: string, ok: FlashCode): Promise<string> {
+  const cookieStore = await cookies();
+  return rememberedListHref(cookieStore.get(LIST_MEMORY_COOKIE)?.value, listPath, ok);
+}
+
 /** Convierte un error de la API en estado de formulario. */
 export function toFormState(error: unknown): FormState {
   if (error instanceof ApiError) {
@@ -121,7 +129,7 @@ export async function saveResource<T = unknown>(
   }
   // redirect() funciona lanzando un aviso interno: debe ir fuera del try.
   const ok = key === null ? "creado" : "guardado";
-  redirect(`${stayHref ? stayHref(saved) : listPath}?ok=${ok}`);
+  redirect(stayHref ? `${stayHref(saved)}?ok=${ok}` : await listHrefWithMessage(listPath, ok));
 }
 
 /** Borra un recurso y vuelve al listado. */
@@ -130,5 +138,5 @@ export async function deleteResource(
   key: ResourceKey,
   listPath: string,
 ): Promise<FormState> {
-  return runAction(() => api.delete(resourceUrl(apiPath, key)), `${listPath}?ok=eliminado`);
+  return runAction(() => api.delete(resourceUrl(apiPath, key)), await listHrefWithMessage(listPath, "eliminado"));
 }

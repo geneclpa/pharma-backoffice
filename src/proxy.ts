@@ -4,6 +4,8 @@
  *
  * - Sin sesión válida → se envía a /login.
  * - Con sesión válida y entrando en /login → se envía al panel.
+ * - En los listados, recuerda la búsqueda al salir y la recupera al volver
+ *   (ver src/lib/list-memory.ts).
  *
  * Excepciones (las dejan pasar porque gestionan ellas la sesión):
  * - Envíos de formulario (Server Actions, cabecera "next-action"): si se
@@ -13,6 +15,7 @@
  */
 
 import { NextResponse, type NextRequest } from "next/server";
+import { handleListMemory } from "@/lib/list-memory";
 import { SESSION_COOKIE, decodeToken, isExpired } from "@/lib/session";
 import { SESSION_RENEW_PATH } from "@/lib/session-paths";
 
@@ -38,7 +41,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  return NextResponse.next();
+  return handleListMemory(request) ?? NextResponse.next();
 }
 
 export const config = {
