@@ -3,6 +3,7 @@
  */
 
 import { DEFAULT_PAGE_SIZE, PAGE_SIZES, SEARCH_MAX } from "./limits";
+import { LIST_PATHS, SHOW_ALL_PARAM } from "./resources";
 
 export type ParamValue = string | string[] | undefined;
 
@@ -50,7 +51,9 @@ export function parseSegment(value: string): string {
 /**
  * Dirección de una página del panel con sus parámetros,
  * p. ej. listHref("/productos", { page: 2, sort: "sku" }) → "/productos?page=2&sort=sku".
- * Omite los vacíos y la página 1.
+ * Omite los vacíos y la página 1. Un listado sin parámetros lleva la marca
+ * SHOW_ALL_PARAM ("/productos?todos=1"), para mostrarlo entero en lugar de
+ * recuperar la búsqueda recordada.
  */
 export function listHref(basePath: string, params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
@@ -59,5 +62,6 @@ export function listHref(basePath: string, params: Record<string, string | numbe
     search.set(key, String(value));
   }
   const query = search.toString();
-  return query ? `${basePath}?${query}` : basePath;
+  if (query) return `${basePath}?${query}`;
+  return LIST_PATHS.includes(basePath) ? `${basePath}?${SHOW_ALL_PARAM}=1` : basePath;
 }
