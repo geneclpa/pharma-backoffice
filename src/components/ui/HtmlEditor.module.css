@@ -44,58 +44,11 @@
   resize: vertical;
 }
 
-/* Vista previa: aspecto aproximado al de una tienda online. */
+/* Vista previa: la caja; el formato del texto está en RichText.module.css. */
 .preview {
   min-height: 120px;
   padding: 12px 16px;
-  line-height: 1.6;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-}
-
-.preview > * + * {
-  margin-top: 0.75em;
-}
-
-.preview h2 {
-  font-size: 1.25rem;
-}
-
-.preview h3 {
-  font-size: 1.125rem;
-}
-
-.preview h4 {
-  font-size: 1rem;
-}
-
-.preview h5 {
-  font-size: 0.9375rem;
-}
-
-.preview h6 {
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.preview ul,
-.preview ol {
-  padding-left: 1.5em;
-}
-
-.preview a {
-  color: var(--primary);
-  text-decoration: underline;
-}
-
-.preview table {
-  border-collapse: collapse;
-}
-
-.preview th,
-.preview td {
-  padding: 4px 8px;
-  border: 1px solid var(--border);
 }

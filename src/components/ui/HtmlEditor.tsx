@@ -12,6 +12,7 @@ import { countVisibleChars } from "@/lib/text";
 import { useIsClient } from "@/lib/use-is-client";
 import CharCounter from "./CharCounter";
 import FieldShell, { useFieldIds } from "./FieldShell";
+import RichText from "./RichText";
 import fieldStyles from "./Field.module.css";
 import styles from "./HtmlEditor.module.css";
 
@@ -147,11 +148,7 @@ export default function HtmlEditor({
       />
 
       {preview && (
-        <div
-          className={styles.preview}
-          // El HTML viene de la API, que lo limpia al guardar.
-          dangerouslySetInnerHTML={{ __html: value || "<p><em>Sin contenido</em></p>" }}
-        />
+        <RichText html={value} className={styles.preview} />
       )}
 
       {maxLength !== undefined && visibleChars !== null && (
